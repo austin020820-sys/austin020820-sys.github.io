@@ -3,20 +3,21 @@
 const header = document.querySelector('.site-header');
 const progress = document.querySelector('.progress');
 const contents = document.querySelector('.contents details');
-const links = Array.from(contents.querySelectorAll('a'));
-const sections = links.map(link => document.getElementById(link.hash.slice(1)));
+const links = Array.from(document.querySelectorAll('.contents details a'));
+const sections = links.map(link => document.getElementById(decodeURIComponent(link.hash.slice(1))));
 const wide = window.matchMedia('(min-width: 63.01rem)');
 
 function showPosition() {
   const end = document.documentElement.scrollHeight - window.innerHeight;
   const fraction = end > 0 ? Math.min(1, Math.max(0, window.scrollY / end)) : 1;
+  progress.style.transform = 'scaleX(' + fraction + ')';
+  if (!contents) return;
   const limit = header.offsetHeight + window.innerHeight * .2;
   let current = 0;
   sections.forEach((section, index) => {
     if (section.getBoundingClientRect().top <= limit) current = index;
   });
   if (fraction === 1) current = links.length - 1;
-  progress.style.transform = 'scaleX(' + fraction + ')';
   links.forEach((link, index) => {
     if (index !== current) link.removeAttribute('aria-current');
     else if (!link.hasAttribute('aria-current')) link.setAttribute('aria-current', 'location');
@@ -24,16 +25,16 @@ function showPosition() {
 }
 
 function fitContents() {
-  contents.open = wide.matches;
+  if (contents) contents.open = wide.matches;
   showPosition();
 }
 
 fitContents();
 wide.addEventListener('change', fitContents);
-document.querySelector('.toc-jump').addEventListener('click', () => {
+document.querySelector('.toc-jump')?.addEventListener('click', () => {
   contents.open = true;
 });
-contents.addEventListener('toggle', showPosition);
+contents?.addEventListener('toggle', showPosition);
 window.addEventListener('scroll', showPosition, { passive: true });
 window.addEventListener('resize', showPosition);
 window.addEventListener('pageshow', showPosition);

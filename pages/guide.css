@@ -274,6 +274,46 @@
   color: #e6defa;
 }
 
+/* Markdown notes use the same cover, reading column and code controls. */
+.notes-link + .share { margin-left: auto; }
+.reading.no-toc { display: block; max-width: 47rem; }
+.markdown .guide-cover .wrap { overflow-wrap: anywhere; }
+.markdown .byline { flex-wrap: wrap; }
+.markdown .guide-cover h1 { text-wrap: balance; }
+@media (min-width: 47.01rem) {
+  .markdown .guide-cover :is(.byline, h1, .deck) { max-width: 56%; }
+}
+.markdown .prose > section:first-child { margin-top: 0; padding-top: 0; border: 0; }
+.markdown .prose h2 { display: block; }
+.markdown .prose h2 > span { margin-right: .85em; }
+.markdown .prose :not(pre) > code {
+  padding: .1em .32em;
+  border-radius: .28em;
+  background: #24203f;
+}
+.markdown .prose :is(ul, ol) { padding-left: 1.55rem; margin-block: 1rem; }
+.markdown .prose li::marker { color: var(--peach); }
+.markdown .prose li + li { margin-top: .35rem; }
+.markdown .prose blockquote {
+  margin: 1.5rem 0;
+  padding: .85rem 1.15rem;
+  background: #1c192e;
+  border-left: 3px solid var(--gold);
+}
+.markdown .prose hr { border: 0; border-top: 1px solid var(--edge); margin: 2rem 0; }
+.markdown .prose img { max-width: 100%; height: auto; margin: 1.4rem auto; border-radius: .6rem; }
+.table-scroll {
+  margin: 1.5rem 0;
+  overflow-x: auto;
+  border: 1px solid var(--edge);
+  border-radius: .6rem;
+}
+.table-scroll table { width: 100%; border-collapse: collapse; text-align: left; font-size: .92em; overflow-wrap: normal; }
+.table-scroll code { white-space: nowrap; }
+.table-scroll :is(th, td) { padding: .7rem 1rem; min-width: 6rem; line-height: 1.6; }
+.table-scroll th { background: var(--panel); color: var(--text); }
+.table-scroll td { border-top: 1px solid var(--edge); }
+
 .note-nav {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
