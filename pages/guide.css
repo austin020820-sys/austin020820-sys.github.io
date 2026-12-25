@@ -90,9 +90,9 @@
   display: grid;
   grid-template-columns: minmax(0, 47rem) 15.5rem;
   justify-content: center;
-  gap: clamp(3.5rem,7vw,8rem);
+  column-gap: clamp(3.5rem,7vw,8rem);
   align-items: start;
-  padding-block: clamp(2.6rem,4.4vw,4.5rem) 5rem;
+  padding-block: clamp(2.6rem,4.4vw,4.5rem) 3rem;
   overflow-wrap: anywhere;
 }
 .contents {
@@ -270,7 +270,50 @@
   color: #e6defa;
 }
 
+.note-nav {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 1rem;
+  margin-top: clamp(2rem,4vw,3.5rem);
+}
+.note-nav a {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .4rem;
+  padding: 1.1rem 1.35rem;
+  background: #151731;
+  border: 1px solid var(--edge);
+  border-radius: .7rem;
+  color: var(--text);
+  font-size: 1.06rem;
+  font-weight: 600;
+  line-height: 1.55;
+  text-wrap: balance;
+}
+.note-nav [rel="next"] { align-items: flex-end; text-align: right; }
+.note-nav .direction {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  color: var(--peach);
+  font-size: .9rem;
+}
+.note-nav .direction::before {
+  content: "";
+  width: 1rem;
+  height: 1rem;
+  background: currentColor;
+  clip-path: polygon(0 40%,20% 40%,20% 20%,40% 20%,40% 0,60% 0,60% 20%,40% 20%,40% 40%,100% 40%,100% 60%,40% 60%,40% 80%,60% 80%,60% 100%,40% 100%,40% 80%,20% 80%,20% 60%,0 60%);
+}
+.note-nav [rel="next"] .direction { flex-direction: row-reverse; }
+.note-nav [rel="next"] .direction::before { transform: rotate(180deg); }
+.note-nav a:focus-visible { border-color: var(--gold); }
+
 @media (hover:hover) {
+  .note-nav a:hover { border-color: var(--gold); background: var(--panel); }
   .notes-link:hover, .contents a:hover { color: var(--gold); }
   .share:hover, .snippet button:hover, .prose a:hover { color: #fff1da; }
 }
@@ -335,6 +378,10 @@
   .prompt pre { font-size: .95rem; }
 }
 
+@media (max-width: 40rem) {
+  .note-nav { grid-template-columns: 1fr; gap: .75rem; }
+  .note-nav a { padding: 1rem; font-size: 1rem; }
+}
 @media (max-width: 24rem) {
   .header-row { gap: .65rem; }
   .notes-link { padding-left: .65rem; }
