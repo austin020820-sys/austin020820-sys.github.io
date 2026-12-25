@@ -8,7 +8,7 @@
   <meta name="description" content="从一页 HTML 开始，用 Codex 写网站、用 GitHub Desktop 提交，再让 GitHub Pages 自动发布。附私有仓库跨仓库部署的 Actions 示例、上线验证和回退步骤。">
   <link rel="canonical" href="https://austin020820-sys.github.io/pages/codex-github-pages.html">
   <link rel="icon" type="image/svg+xml" href="../assets/cat.svg">
-  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../style.css?v=d54ab0424c17">
   <link rel="stylesheet" href="guide.css">
   <script src="guide.js" defer></script>
 </head>
@@ -270,6 +270,7 @@ jobs:
               <li><strong>发布已完成。</strong> 双仓库先检查私有仓库的 <strong>Publish website</strong> 是否对应这次推送，再找公开仓库里的 <strong>Publish website</strong> 提交。两个仓库各自生成提交，编号通常不同。两条路线最终都要在公开仓库<a href="https://docs.github.com/zh/actions/how-tos/monitor-workflows/view-workflow-run-history">查看 Actions 运行记录</a>，确认对应版本的 Pages 部署成功。</li>
               <li><strong>访客看到了新内容。</strong> 在无痕窗口打开 <strong>Visit site</strong> 的公开网址，搜索“第二次推送，橘猫还在打盹。”，确认旧句子已经消失。再刷新先前的标签页，比较两边的结果。</li>
             </ol>
+            <p>想看一次真实的发布，可以打开<a href="https://github.com/austin020820-sys/austin020820-sys.github.io/commit/4876f4dc13a2cd1a875cd4f0ad879126bac6706b">这篇教程首次上线的提交</a>。里面恰好有五个文件。首页多了一个入口，公共样式表为入口排版，另外三个文件就是文章、样式和交互脚本。开发时写的测试没有进入公开仓库。</p>
             <p>还可以直接让终端读取公开网页。项目站记得在网址末尾补上 <code>pages-lab/</code>。下面的命令应打印带新句子的那一行。只看到 HTTP 200 还无法判断拿到的是哪一版。</p>
             <figure class="snippet">
             <figcaption><span>终端 · 把 YOUR-NAME 换成你的 GitHub 用户名</span><button type="button" data-copy="code-verify" hidden>复制</button></figcaption>
@@ -291,6 +292,8 @@ curl -fsSL "$url" | grep -F '第二次推送，橘猫还在打盹。'</code></pr
               <dd>从 <strong>Settings → Pages</strong> 复制实际网址。检查发布目录顶层有没有小写的 <code>index.html</code>，路径大小写是否一致。若沿用单文件工作流，检查新增资源是否真的进入了公开仓库。</dd>
               <dt>网页仍是旧版</dt>
               <dd>先看公开仓库的 HTML 是否已更新，再核对最近一次 Pages 部署对应的提交。若两处都正确，用无痕窗口复查。只改了 README 时，示例工作流会跳过网站提交。</dd>
+              <dt>新标题已经出现，排版却没更新</dt>
+              <dd>这篇教程第一次上线时，我在之前打开过首页的浏览器里看到了新标题，右侧的箭头却掉到了下一行。对照线上文件后发现，浏览器仍在用旧的 CSS。可以先强制刷新验证。发布时也可以把样式链接从 <code>style.css</code> 改成 <code>style.css?v=2</code>，让浏览器请求新地址。下次样式变化时再更新版本号。</dd>
             </dl>
             <h3>想把刚才的修改撤回来</h3>
             <p>在<strong>开发仓库</strong>打开 Desktop 的 <strong>History</strong>，右击需要撤回的提交，选 <strong>Revert Changes in Commit</strong>。检查生成的<a href="https://docs.github.com/zh/desktop/managing-commits/reverting-a-commit-in-github-desktop">还原提交</a>，再点 <strong>Push origin</strong>。等同一套流程跑完，确认网页重新显示第一版的句子。</p>
