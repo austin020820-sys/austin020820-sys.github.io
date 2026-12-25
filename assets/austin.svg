@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 11" shape-rendering="crispEdges">
+  <defs>
+    <g id="name" fill-rule="evenodd">
+      <path d="M0 10V2h1V1h1V0h4v1h1v1h1v8H6V7H2v3zM2 5h4V2H2z"/>
+      <path d="M10 3h2v5h3V3h2v7h-6V9h-1z"/>
+      <path d="M19 4h1V3h6v2h-5v1h4v1h1v2h-1v1h-6V8h5V7h-4V6h-1z"/>
+      <path d="M29 1h2v2h3v2h-3v3h3v2h-4V9h-1V5h-1V3h1z"/>
+      <path d="M36 0h2v2h-2zm0 3h2v7h-2z"/>
+      <path d="M40 3h6v1h1v6h-2V5h-3v5h-2z"/>
+    </g>
+  </defs>
+  <use href="#name" y=".62" fill="#b96554"/>
+  <use href="#name" fill="#ffbf7d"/>
+  <path d="M48 8h2v2h-2z" fill="#f6f1ff"/>
+</svg>

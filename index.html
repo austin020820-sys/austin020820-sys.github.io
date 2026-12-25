@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c0d25">
+  <meta name="description" content="Austin 的个人网站。在像素画板上画一枚小图标，用日落时钟专注 25 分钟，读读我的开发笔记。">
+  <title>Austin 的个人主页 · 作品与笔记</title>
+  <link rel="icon" type="image/svg+xml" href="assets/cat.svg">
+  <link rel="stylesheet" href="style.css">
+  <script src="tools.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="github" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56v-2.16c-3.23.7-3.91-1.37-3.91-1.37-.53-1.35-1.29-1.7-1.29-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.78 2.72 1.27 3.38.97.11-.75.41-1.27.74-1.56-2.58-.29-5.29-1.29-5.29-5.74 0-1.27.45-2.31 1.19-3.12-.12-.29-.52-1.48.11-3.08 0 0 .97-.31 3.19 1.19a11.1 11.1 0 0 1 5.81 0c2.21-1.5 3.18-1.19 3.18-1.19.64 1.6.24 2.79.12 3.08a4.5 4.5 0 0 1 1.19 3.12c0 4.46-2.72 5.44-5.31 5.73.42.36.79 1.07.79 2.17v3.17c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/>
+    </symbol>
+    <symbol id="gamepad" viewBox="0 0 24 24">
+      <path fill="currentColor" fill-rule="evenodd" d="M4 5h16v2h2v4h1v8h-2v1h-3v-2h-2v-2H8v2H6v2H3v-1H1v-8h1V7h2zm0 4v3H3v6h2v-2h2v-2h10v2h2v2h2v-6h-1V9h-1V7H5v2z"/>
+      <path fill="currentColor" d="M7 8h2v2h2v2H9v2H7v-2H5v-2h2zm7 3h2v2h-2zm3-2h2v2h-2z"/>
+    </symbol>
+    <symbol id="person" viewBox="0 0 20 20">
+      <path fill="currentColor" fill-rule="evenodd" d="M7 1h6v2h2v5h-2v2H7V8H5V3h2zm1 2v1H7v3h1v1h4V7h1V4h-1V3zM5 12h10v1h2v2h1v4H2v-4h1v-2h2zm0 3v2h10v-2h-1v-1H6v1z"/>
+    </symbol>
+    <symbol id="folder" viewBox="0 0 24 20">
+      <path fill="#7762cd" d="M1 1h9v2h2v1h10v14H2V3H1z"/>
+      <path fill="#c0aeff" d="M1 1h8v2h3v2h9v2H3v10H1z"/>
+      <path fill="#ede1f9" d="M4 6h16v6H4z"/>
+      <path fill="#a08af4" d="M3 9h1V8h20v4h-1v4h-1v3H2v-6h1z"/>
+      <path fill="#c4adff" d="M4 8h20v2H4zM3 10h1v4H3zM2 14h1v4H2z"/>
+      <path fill="#e7d7ff" d="M15 11h5v2h-5z"/>
+    </symbol>
+    <symbol id="book" viewBox="0 0 24 22">
+      <path fill="#ae654e" d="M4 0h16v2h1v20H4v-1H2V2h2z"/>
+      <path fill="#fff1c9" d="M5 16h15v4H5v-1H4v-2h1z"/>
+      <path fill="#ffb66b" d="M4 0h16v15H5v1H3v2H2V2h2z"/>
+      <path fill="#f0905b" d="M5 0h2v15H5z"/>
+      <path fill="#fff1c9" d="M9 4h8v2H9zm0 4h5v1H9z"/>
+      <path fill="#d15c68" d="M14 17h3v5h-1v-1h-1v1h-1z"/>
+    </symbol>
+    <symbol id="close" viewBox="0 0 20 20">
+      <path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="m4 4 12 12m0-12L4 16"/>
+    </symbol>
+    <symbol id="star" viewBox="0 0 12 12">
+      <path fill="currentColor" d="M5 0h2v3h1v1h1v1h3v2H9v1H8v1H7v3H5V9H4V8H3V7H0V5h3V4h1V3h1z"/>
+    </symbol>
+  </svg>
+
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="#home" aria-label="Austin 首页">
+        <img src="assets/cat.svg" alt="" width="38" height="33">
+        <span>Austin</span>
+      </a>
+      <nav aria-label="主导航">
+        <a href="#home" aria-current="location">首页</a>
+        <a href="#works">作品</a>
+        <a href="#notes">笔记</a>
+        <a href="#about">关于我</a>
+      </nav>
+      <a class="github-link" href="https://github.com/austin020820-sys" target="_blank" rel="noopener noreferrer" aria-label="Austin 的 GitHub 主页（新标签页）">
+        <svg aria-hidden="true"><use href="#github"/></svg><span>GitHub</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="home" aria-labelledby="greeting">
+      <div class="scene">
+        <img class="room" src="assets/studio.jpg" width="1921" height="819" alt="傍晚的像素书桌，电脑屏幕在微笑，一只橘猫睡在键盘旁。" fetchpriority="high">
+        <svg class="twinkle" aria-hidden="true"><use href="#star"/></svg>
+        <svg class="twinkle" aria-hidden="true"><use href="#star"/></svg>
+        <svg class="twinkle" aria-hidden="true"><use href="#star"/></svg>
+        <button type="button" id="pet" aria-label="摸摸熟睡的橘猫" title="摸摸小猫" hidden>
+          <span class="cat-heart" aria-hidden="true">♥</span>
+        </button>
+      </div>
+      <div class="wrap">
+        <div class="intro">
+          <h1 id="greeting">
+            <span class="hello">你好，我是<svg aria-hidden="true"><use href="#star"/></svg></span>
+            <img class="name" src="assets/austin.svg" alt="Austin" width="500" height="110">
+          </h1>
+          <p>我用代码做些好玩的小东西。<br>这里有作品、笔记和一只贪睡的猫。</p>
+          <div class="hero-actions">
+            <a class="action primary" href="#works"><svg aria-hidden="true"><use href="#gamepad"/></svg>查看作品</a>
+            <a class="action" href="#about"><svg aria-hidden="true"><use href="#person"/></svg>关于我</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap section" id="works" aria-labelledby="works-title">
+      <h2 id="works-title"><svg aria-hidden="true"><use href="#folder"/></svg>我的作品</h2>
+      <div class="projects">
+        <button class="project" type="button" data-dialog="paint" aria-haspopup="dialog" aria-controls="paint" disabled>
+          <span class="cover meadow" aria-hidden="true">
+            <canvas class="heart" id="heart" width="16" height="16"></canvas>
+            <img class="cursor" src="assets/cursor.svg" width="48" height="57" alt="">
+          </span>
+          <span class="caption">
+            <span class="project-copy"><strong>像素画板</strong><span>画一枚像素图标，保存成 PNG。</span></span>
+            <span class="open-label">开始画画</span>
+          </span>
+        </button>
+        <button class="project" type="button" data-dialog="focus" aria-haspopup="dialog" aria-controls="focus" disabled>
+          <span class="cover sunset" aria-hidden="true">
+            <canvas id="clock-face" width="31" height="7"></canvas>
+          </span>
+          <span class="caption">
+            <span class="project-copy"><strong>日落专注钟</strong><span>留出 25 分钟，专心做一件事。</span></span>
+            <span class="open-label">打开时钟</span>
+          </span>
+        </button>
+      </div>
+      <noscript>打开画板和专注钟需要启用 JavaScript。你仍然可以阅读下方笔记。</noscript>
+    </section>
+
+    <section class="wrap section" id="notes" aria-labelledby="notes-title">
+      <h2 id="notes-title"><svg aria-hidden="true"><use href="#book"/></svg>开发笔记</h2>
+      <div class="entries">
+        <details>
+          <summary><span class="topic">Git</span><span>提交后，GitHub 怎么没变？</span></summary>
+          <div class="entry">
+            <p>拿这个网站的 README 做个实验。改一行字，在 GitHub Desktop 里点 Commit，打开 History 就能看到新记录。这时去 GitHub 看，文件还是旧版本。</p>
+            <p>Commit 把版本记在本机。点一下 <strong>Push origin</strong>，才会把提交推到远端。推送完成后，在 GitHub 打开同一分支，对照两边最新提交编号的前七位，就能检查同步结果。</p>
+          </div>
+        </details>
+        <details>
+          <summary><span class="topic">Canvas</span><span>像素心放大后，怎样保持清晰？</span></summary>
+          <div class="entry">
+            <p>画板里的心形只有 16 格宽。把它放大时，浏览器通常会在相邻颜色之间做平滑处理，方块的边缘就糊了。</p>
+            <p>我给预览加上 <code>image-rendering: pixelated</code>。保存图片时，再把每一格画成 32 × 32 的实心色块。你下载到的图有 512 × 512 个像素，透明的地方依然透明。</p>
+          </div>
+        </details>
+        <details>
+          <summary><span class="topic">JavaScript</span><span>切换标签页后，时钟会走慢吗？</span></summary>
+          <div class="entry">
+            <p>浏览器会减少后台标签页运行定时器的次数。如果每次回调只减一秒，切回来时就可能发现钟走慢了。</p>
+            <p>日落专注钟在开始时记住结束时间。每次刷新数字，都用结束时间减去当前时间。回到这个页面时再算一次，就能显示实际剩余的时间。</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="wrap section" id="about" aria-labelledby="about-title">
+      <h2 id="about-title"><img src="assets/cat.svg" alt="" width="38" height="33">关于我</h2>
+      <div class="about-copy">
+        <p>我是 Austin，正在用 Codex 做些小工具。这个网站从一份 README 开始。现在，你可以在这里花一分钟画一枚头像，或是留出 25 分钟，做件一直想做的事。</p>
+        <a class="profile" href="https://github.com/austin020820-sys" target="_blank" rel="noopener noreferrer">
+          <svg aria-hidden="true"><use href="#github"/></svg>@austin020820-sys
+          <span class="sr-only">（新标签页）</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-row"><span>© 2026 Austin</span><a href="#home">回到顶部</a></div>
+  </footer>
+
+  <dialog id="paint" aria-labelledby="paint-title">
+    <div class="dialog-head">
+      <h2 id="paint-title">像素画板</h2>
+      <button type="button" class="dismiss" aria-label="关闭画板" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button>
+    </div>
+    <div class="editor">
+      <div class="canvas-box">
+        <canvas id="pixels" width="16" height="16" tabindex="0" role="application" aria-label="像素画布，16 行 16 列" aria-describedby="canvas-help" aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight Enter Space Delete"></canvas>
+        <span class="cell-marker" aria-hidden="true"></span>
+      </div>
+      <span class="sr-only" role="status" id="cell-info"></span>
+      <div class="editor-controls">
+        <p id="canvas-help">点按或拖动绘画。<span>方向键选格，空格上色。</span></p>
+        <div id="palette" role="group" aria-label="选择画笔颜色"></div>
+        <div class="tool-row">
+          <button id="erase" class="tool" type="button" aria-pressed="false">橡皮擦</button>
+          <button id="undo" class="tool" type="button" disabled>撤销</button>
+          <button id="clear" class="tool" type="button">清空</button>
+        </div>
+        <button id="save" class="action primary" type="button">保存为 PNG</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="focus" aria-labelledby="focus-title">
+    <div class="dialog-head">
+      <h2 id="focus-title">日落专注钟</h2>
+      <button type="button" class="dismiss" aria-label="关闭专注钟" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button>
+    </div>
+    <div class="focus-scene sunset">
+      <div id="remaining" role="timer" aria-label="倒计时">25:00</div>
+    </div>
+    <div class="timer-controls">
+      <div class="durations" role="group" aria-label="选择时长">
+        <button class="tool" type="button" data-minutes="25" aria-pressed="true"><span>专注</span> 25 分钟</button>
+        <button class="tool" type="button" data-minutes="45" aria-pressed="false"><span>专注</span> 45 分钟</button>
+        <button class="tool" type="button" data-minutes="5" aria-pressed="false"><span>休息</span> 5 分钟</button>
+      </div>
+      <div class="timer-actions">
+        <button id="start" class="action primary" type="button">开始</button>
+        <button id="reset" class="action" type="button">重置</button>
+      </div>
+      <p id="timer-hint" role="status">关闭弹窗后，计时会在本页继续。</p>
+    </div>
+  </dialog>
+  <button class="mini-clock" data-dialog="focus" aria-haspopup="dialog" aria-controls="focus" type="button" hidden>
+    <span id="mini-label">专注中</span><span id="mini-time"></span>
+  </button>
+  <span class="sr-only" role="status" id="announcement"></span>
+</body>
+</html>
