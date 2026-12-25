@@ -289,7 +289,14 @@ h2 { font-size: clamp(1.65rem,2.2vw,2.25rem); line-height: 1.4; letter-spacing: 
 noscript { display: block; padding-top: 1rem; }
 
 /* Notes and bio */
-.entries { margin-top: -.55rem; }
+.note-count {
+  color: var(--muted);
+  font-size: .94rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.entries { list-style: none; padding: 0; margin: -.55rem 0 0; }
+.guide-link { overflow-wrap: anywhere; }
 .entries > * + * { border-top: 1px solid #31334c; }
 summary, .guide-link {
   list-style: none;
@@ -311,10 +318,10 @@ summary::after {
 }
 details[open] summary::after { content: "−"; color: var(--gold); }
 .topic { font: .94rem var(--mono); color: #c2afff; }
-.topic.pages { color: #97caff; }
+.topic-github-pages { color: #97caff; }
 .guide-link svg { justify-self: end; color: var(--gold); }
-.topic.canvas { color: #87dcca; }
-.topic.javascript { color: var(--gold); }
+.topic-canvas { color: #87dcca; }
+.topic-javascript { color: var(--gold); }
 #notes { padding-bottom: clamp(1.6rem,2.8vw,2.8rem); }
 .about-copy { display: flex; justify-content: space-between; align-items: center; gap: 2rem; }
 .about-copy p { max-width: 46rem; color: #d6d7ea; line-height: 1.95; font-size: 1.0625rem; }
