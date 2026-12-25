@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0c22">
+  <title>从 Codex 到 GitHub Pages · 推送代码，自动更新网站 | Austin 的开发笔记</title>
+  <meta name="description" content="从一页 HTML 开始，用 Codex 写网站、用 GitHub Desktop 提交，再让 GitHub Pages 自动发布。附私有仓库跨仓库部署的 Actions 示例、上线验证和回退步骤。">
+  <link rel="canonical" href="https://austin020820-sys.github.io/pages/codex-github-pages.html">
+  <link rel="icon" type="image/svg+xml" href="../assets/cat.svg">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="guide.css">
+  <script src="guide.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip" href="#intro">跳到正文</a>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="../index.html" aria-label="Austin 首页">
+        <img src="../assets/cat.svg" alt="" width="38" height="33"><span>Austin</span>
+      </a>
+      <a class="notes-link" href="../index.html#notes">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        开发笔记
+      </a>
+      <a class="toc-jump" href="#directory">目录</a>
+      <button class="share" type="button" data-copy="link" hidden>复制链接</button>
+    </div>
+    <div class="progress" aria-hidden="true"></div>
+    <p class="sr-only" role="status" id="notice"></p>
+  </header>
+
+  <main>
+    <article aria-labelledby="title">
+      <header class="guide-cover">
+        <div class="wrap">
+          <p class="byline"><span>实战教程</span><time datetime="2026-12-25">2026 年 12 月 25 日</time></p>
+          <h1 id="title">从 Codex 到 GitHub Pages<br><span>推送代码，自动更新网站</span></h1>
+          <p class="deck">用一页 HTML 搭起个人网站。<br>再改一句话，跟踪它从推送到上线的过程。</p>
+        </div>
+      </header>
+      <div class="wrap reading">
+        <aside id="directory" class="contents" aria-label="文章目录">
+          <details open>
+            <summary>本文目录</summary>
+            <ol>
+              <li><a href="#routes">选一种发布方式</a></li>
+              <li><a href="#codex">用 Codex 写出第一版</a></li>
+              <li><a href="#pages">配置 GitHub Pages</a></li>
+              <li><a href="#actions">从私有仓库自动发布</a></li>
+              <li><a href="#verify">验证第二次推送</a></li>
+              <li><a href="#troubleshoot">排错与回退</a></li>
+            </ol>
+          </details>
+          <a class="to-top" href="#top">回到顶部 ↑</a>
+        </aside>
+        <div class="prose" id="intro">
+          <p class="lead">“我负责写代码，橘猫负责打盹。”</p>
+          <p>上次改首页时，我把这句话写进了本地的 <code>index.html</code>。按下保存，只有我的电脑能看到它。推送后，发布流程自动生成了<a href="https://github.com/austin020820-sys/austin020820-sys.github.io/commit/391019e50afe256ee911d17d9fab8ba0181860f3">这次公开提交</a>。点开绿色的新增行，再和<a href="../index.html#home">现在的首页</a>对照，就能看见同一句话。</p>
+          <p>这篇笔记用一个更小的例子重走一遍。你需要一个 GitHub 账号、Codex 和 GitHub Desktop。下面用 Mac 操作，前半程可以全用图形界面。</p>
+
+          <section id="routes" aria-labelledby="routes-title">
+            <h2 id="routes-title"><span>01</span>选一种发布方式</h2>
+            <p>Codex 帮你编写和检查文件。Git 用 <strong>commit</strong> 给本地改动留一个版本，再用 <strong>push</strong> 把版本送到 GitHub。网站什么时候变，取决于 GitHub 收到推送后做了什么。</p>
+            <ol class="flow" aria-label="从改动到上线的四个环节">
+              <li><b>Codex</b>改网页</li>
+              <li><b>GitHub</b>接收推送</li>
+              <li><b>Actions</b>执行任务</li>
+              <li><b>Pages</b>发布网站</li>
+            </ol>
+            <p><strong>第一次建站，先用一个公开仓库。</strong> 把网页放在 <code>main</code> 分支的 <code>docs/</code> 目录，Pages 会在发布源有更新时自动构建。完成第 2、3 节后，直接去<a href="#verify">第 5 节做一次更新测试</a>。这条路线不用自己写工作流，也不用配置密钥。</p>
+            <p><strong>想保留私有的开发记录，再加一个仓库。</strong> 本站把草稿、测试和开发历史留在私有仓库，GitHub Actions 负责检查并把网站文件送到公开仓库，最后由 Pages 发布。第 4 节给出一个可照做的单文件版本。</p>
+            <p class="tip">GitHub Pages 适合 HTML、CSS、JavaScript 和图片。任何人都可能读到浏览器下载的内容。即使原始仓库是私有的，也别把密钥、个人资料或仅供内部使用的数据写进网页。</p>
+          </section>
+
+          <section id="codex" aria-labelledby="codex-title">
+            <h2 id="codex-title"><span>02</span>用 Codex 写出第一版</h2>
+            <h3>先让两个工具打开同一个文件夹</h3>
+            <ol class="steps">
+              <li>登录 GitHub，点 <strong>New repository</strong>。把仓库名设为 <code>你的用户名.github.io</code>（把“你的用户名”换成实际的 GitHub 用户名），选 <strong>Public</strong>，勾选添加 README，再点 <strong>Create repository</strong>。下面假设默认分支是 <code>main</code>。</li>
+              <li>如果你已经有个人主页，另建一个名为 <code>pages-lab</code> 的公开练习仓库，避免覆盖原站。它的访问地址会多一段 <code>/pages-lab/</code>。</li>
+              <li>在 GitHub Desktop 登录同一账号，选 <strong>File → Clone Repository…</strong>，挑中刚建的仓库，记下 <strong>Local path</strong>，点 <strong>Clone</strong>。也可以从仓库网页的 <strong>Code</strong> 菜单<a href="https://docs.github.com/zh/desktop/adding-and-cloning-repositories/cloning-a-repository-from-github-to-github-desktop">用 Desktop 打开仓库</a>。</li>
+              <li>打开 Codex，按<a href="https://developers.openai.com/codex/quickstart/">快速入门</a>选择本地项目文件夹，指向刚才的路径。先让它列出根目录的文件，确认能看到同一份 <code>README.md</code>。</li>
+            </ol>
+            <p>本地操作只需要让 Codex 编辑这个文件夹，由 Desktop 推送。若用<a href="https://developers.openai.com/codex/cloud/">云端任务</a>，在 Codex 连接 GitHub，安装或配置连接器时选 <strong>Only select repositories</strong>，只勾选开发用的仓库。选择对应环境和分支，检查改动后把拉取请求合并到 <code>main</code>。</p>
+            <h3>把第一项任务交给 Codex</h3>
+            <figure class="snippet prompt">
+            <figcaption><span>给 Codex 的任务</span><button type="button" data-copy="code-prompt" hidden>复制</button></figcaption>
+            <pre tabindex="0" aria-label="给 Codex 的任务"><code id="code-prompt">在当前仓库新建 docs/index.html 和空文件 docs/.nojekyll。
+用简体中文做一页深色开发笔记，所有样式写在 HTML 内，包含 title 和手机视口设置。
+主标题写“你好，我的第一篇笔记”，正文写“今天，我让网页第一次上线了。”
+只修改这两个文件，如果文件已存在就先停下。检查手机和桌面布局，列出改动，暂不提交。</code></pre>
+          </figure>
+            <p>打开 Desktop 的 <strong>Changes</strong>，应该正好看到两个新文件。<code>.nojekyll</code> 是一个空标记，告诉 Pages 直接发布静态文件。访达里看不到它时，按 <kbd>⌘</kbd> + <kbd>⇧</kbd> + <kbd>.</kbd> 显示隐藏文件。</p>
+            <p>想让页面和这篇笔记完全一致，可以用下面的内容作为 <code>docs/index.html</code>，保留空的 <code>docs/.nojekyll</code>。</p>
+            <figure class="snippet">
+            <figcaption><span>docs/index.html</span><button type="button" data-copy="code-demo" hidden>复制</button></figcaption>
+            <pre tabindex="0" aria-label="docs/index.html"><code id="code-demo">&lt;!doctype html&gt;
+&lt;html lang="zh-CN"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;我的开发笔记&lt;/title&gt;
+  &lt;style&gt;
+    body {
+      margin: 12vh auto;
+      padding: 0 1.5rem;
+      max-width: 36rem;
+      background: #101129;
+      color: #f5f3ff;
+      font: 1.1rem/1.8 system-ui, sans-serif;
+    }
+    h1 { color: #ffc88f; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;你好，我的第一篇笔记&lt;/h1&gt;
+  &lt;p&gt;今天，我让网页第一次上线了。&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+          </figure>
+            <h3>预览、提交、推送</h3>
+            <p>双击这个 HTML 文件就能预览。装有 Python 3 的话，也可以在仓库根目录打开终端，运行下面的命令，然后访问 <code>http://127.0.0.1:8000/</code>。缩窄窗口看标题能不能正常换行，按 <kbd>Control</kbd> + <kbd>C</kbd> 停止服务。</p>
+            <figure class="snippet">
+            <figcaption><span>终端 · 在仓库根目录运行</span><button type="button" data-copy="code-preview" hidden>复制</button></figcaption>
+            <pre tabindex="0" aria-label="终端 · 在仓库根目录运行"><code id="code-preview">python3 -m http.server 8000 --bind 127.0.0.1 --directory docs</code></pre>
+          </figure>
+            <p>回到 GitHub Desktop，确认当前仓库和 <code>main</code> 分支，逐行检查差异，只勾选上面两个文件。在 <strong>Summary</strong> 填入“添加第一篇开发笔记”，依次点 <strong>Commit to main</strong> 和 <strong>Push origin</strong>。到 GitHub 仓库网页刷新，展开 <code>docs/</code>，确认两个文件都在。详见<a href="https://docs.github.com/zh/desktop/making-changes-in-a-branch/committing-and-reviewing-changes-to-your-project-in-github-desktop">在 Desktop 中检查并提交改动</a>。</p>
+            <p>习惯用命令行也可以走下面这条路。两种方式任选其一。在仓库根目录逐行执行，先检查分支和暂存内容，确认没有夹带其他文件再提交。</p>
+            <figure class="snippet">
+            <figcaption><span>终端 · 首次发布</span><button type="button" data-copy="code-push" hidden>复制</button></figcaption>
+            <pre tabindex="0" aria-label="终端 · 首次发布"><code id="code-push">git status --short --branch
+git add -- docs/index.html docs/.nojekyll
+git diff --cached
+git commit -m "添加第一篇开发笔记"
+git push origin main</code></pre>
+          </figure>
+          </section>
+
+          <section id="pages" aria-labelledby="pages-title">
+            <h2 id="pages-title"><span>03</span>配置 GitHub Pages</h2>
+            <p>进入刚才的<strong>公开仓库</strong>，打开 <strong>Settings → Pages</strong>。在 <strong>Build and deployment</strong> 下按顺序设置<a href="https://docs.github.com/zh/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site">发布源</a>。</p>
+            <ol class="steps">
+              <li>把 <strong>Source</strong> 设为 <strong>Deploy from a branch</strong>。</li>
+              <li>在 <strong>Branch</strong> 选 <code>main</code>，右侧目录选 <code>/docs</code>，点 <strong>Save</strong>。如果没有这个目录，回到仓库确认第一版已推送。</li>
+              <li>打开 <strong>Actions</strong>，等 Pages 的构建和部署完成。回到 <strong>Settings → Pages</strong>，点 <strong>Visit site</strong>。首次发布可能需要几分钟，看到“你好，我的第一篇笔记”就成功了。</li>
+            </ol>
+            <p>仓库名决定<a href="https://docs.github.com/zh/pages/getting-started-with-github-pages/creating-a-github-pages-site">默认网址</a>。假设你的 GitHub 用户名是 <code>mori</code>，对应关系如下。</p>
+            <dl class="addresses">
+              <div><dt>个人站 · mori.github.io</dt><dd><code>https://mori.github.io/</code></dd></div>
+              <div><dt>项目站 · pages-lab</dt><dd><code>https://mori.github.io/pages-lab/</code></dd></div>
+            </dl>
+            <p><code>docs/</code> 已经是网站根目录，网址里不用再加一层。以后引入同目录下的样式表，写 <code>./style.css</code>，这样项目站也能正确加载。</p>
+            <p class="tip"><strong>只用一个仓库，到这里已配置好自动发布。</strong> 直接<a href="#verify">改一句话试试</a>。如果网站已经从 <code>/ (root)</code> 发布，继续使用原来的根目录和文件路径即可。</p>
+          </section>
+
+          <section id="actions" aria-labelledby="actions-title">
+            <h2 id="actions-title"><span>04</span>从私有仓库自动发布</h2>
+            <p>现在让开发历史留在私有仓库。沿用上一节的公开站点，再用同一账号新建私有仓库 <code>site-work</code>，添加 README 并克隆到另一个文件夹。把刚做好的 <code>docs/</code> 整个目录复制进去。把 Codex 和 Desktop 的项目都切换到 <code>site-work</code>。以后在这里改网页。</p>
+            <p>为什么还要配置密钥？工作流默认的 <a href="https://docs.github.com/zh/actions/concepts/security/github_token"><code>GITHUB_TOKEN</code></a> 权限限于运行它的仓库。即使在同一个仓库，用该令牌推送的提交也<a href="https://docs.github.com/zh/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site">不会触发分支式 Pages 构建</a>。这里给 Actions 一把只对发布仓库有效的部署密钥。使用本地 Codex 时无需额外授权。若使用云端任务，只授权新的开发仓库即可。</p>
+            <h3>把公钥和私钥分别放到正确的位置</h3>
+            <p>在自己的 Mac 上开一个新终端窗口，以下几步都用这个窗口。先停用剪贴板历史与跨设备同步。命令在临时目录里生成一对无口令的专用密钥，并将<strong>公钥</strong>复制到剪贴板。若命令报错，先停止操作。</p>
+            <figure class="snippet">
+            <figcaption><span>macOS 终端 · 新建专用密钥</span><button type="button" data-copy="code-createkey" hidden>复制</button></figcaption>
+            <pre tabindex="0" aria-label="macOS 终端 · 新建专用密钥"><code id="code-createkey">keydir=$(mktemp -d) &amp;&amp;
+  ssh-keygen -q -t ed25519 -C "pages-publisher" -N "" -f "$keydir/pages" &amp;&amp;
+  pbcopy &lt; "$keydir/pages.pub"</code></pre>
+          </figure>
+            <p><strong>公开仓库收公钥。</strong> 打开 <strong>Settings → Deploy keys → Add deploy key</strong>，标题写 <code>Pages publisher</code>，把剪贴板里的单行公钥粘到 Key，勾选 <strong>Allow write access</strong> 并保存。它可以写入这个仓库，请勿复用个人 SSH 密钥。可对照 GitHub 的<a href="https://docs.github.com/zh/authentication/connecting-to-github-with-ssh/managing-deploy-keys">部署密钥说明</a>。</p>
+            <p><strong>私有仓库收私钥。</strong> 在 <code>site-work</code> 打开 <strong>Settings → Secrets and variables → Actions → New repository secret</strong>。名称填 <code>PAGES_DEPLOY_KEY</code>。执行下一行，只把剪贴板内容粘进这个 Secret 的值框，保留全部换行，点 <strong>Add secret</strong>。</p>
+            <figure class="snippet">
+            <figcaption><span>macOS 终端 · 复制私钥</span><button type="button" data-copy="code-uploadkey" hidden>复制</button></figcaption>
+            <pre tabindex="0" aria-label="macOS 终端 · 复制私钥"><code id="code-uploadkey">pbcopy &lt; "$keydir/pages"</code></pre>
+          </figure>
+            <p>确认<a href="https://docs.github.com/zh/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets">仓库机密</a>列表出现这个名字，再清空剪贴板、删除这次生成的临时文件。不要把私钥发给 Codex、写进代码或贴到日志里。只让可信任的协作者修改工作流，因为工作流可以使用这把密钥。需要撤销时，先删除公开仓库对应的部署密钥，再删除私有仓库里的 Secret。</p>
+            <figure class="snippet">
+            <figcaption><span>macOS 终端 · 保存成功后清理临时文件</span><button type="button" data-copy="code-cleanup" hidden>复制</button></figcaption>
+            <pre tabindex="0" aria-label="macOS 终端 · 保存成功后清理临时文件"><code id="code-cleanup">pbcopy &lt; /dev/null
+if [ -n "$keydir" ] &amp;&amp; [ -d "$keydir" ]; then
+  rm -- "$keydir/pages" "$keydir/pages.pub"
+  rmdir -- "$keydir"
+  unset keydir
+fi</code></pre>
+          </figure>
+            <h3>在私有仓库添加一份工作流</h3>
+            <p>在 <code>site-work</code> 根目录新建 <code>.github/workflows/publish.yml</code>，复制以下内容。也可以让 Codex 创建这份文件，再打开它核对缩进。默认目标是同一账号下的个人站。若用项目站，把“读取发布仓库”步骤中 <code>repository</code> 的值改为完整的 <code>你的用户名/pages-lab</code>。公开仓库仍从 <code>main</code> 的 <code>/docs</code> 发布。</p>
+            <figure class="snippet">
+            <figcaption><span>.github/workflows/publish.yml</span><button type="button" data-copy="code-publish" hidden>复制</button></figcaption>
+            <pre tabindex="0" aria-label=".github/workflows/publish.yml"><code id="code-publish">name: Publish website
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-publish
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: 读取开发仓库
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: source
+          persist-credentials: false
+
+      - name: 检查首页
+        run: |
+          set -euo pipefail
+          test ! -L source/docs
+          test ! -L source/docs/index.html
+          test -s source/docs/index.html
+          grep -qi '&lt;title&gt;' source/docs/index.html
+
+      - name: 读取发布仓库
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ github.repository_owner }}/${{ github.repository_owner }}.github.io
+          ref: main
+          path: live
+          ssh-key: ${{ secrets.PAGES_DEPLOY_KEY }}
+          persist-credentials: true
+
+      - name: 仅发布首页和空标记文件
+        run: |
+          set -euo pipefail
+          test ! -L live/docs
+          test ! -L live/docs/index.html
+          test ! -L live/docs/.nojekyll
+          mkdir -p live/docs
+          install -m 644 source/docs/index.html live/docs/index.html
+          : &gt; live/docs/.nojekyll
+          cd live
+          git add -- docs/index.html docs/.nojekyll
+          if git diff --cached --quiet; then
+            echo "网页没有变化，跳过推送。"
+            exit 0
+          fi
+          git config user.name "Website publisher"
+          git config user.email "${{ github.repository_owner_id }}+${{ github.repository_owner }}@users.noreply.github.com"
+          git commit -m "Publish website"
+          git push origin HEAD:main</code></pre>
+          </figure>
+            <p>读这份配置时，可以先看三个地方。</p>
+            <ul class="steps">
+              <li><code>on.push.branches</code> 限定触发分支。功能分支上的改动合并到 <code>main</code> 后才发布。连续推送时，<code>concurrency</code> 会取消同组中仍在运行的旧任务。</li>
+              <li><code>permissions</code> 只给默认令牌读取内容的权限。两个仓库分别检出，只有“读取发布仓库”这一步拿到专用密钥，并为后续推送配置凭据。</li>
+              <li><code>git diff --cached --quiet</code> 比较准备提交的内容。网页没有变化时，任务正常结束，公开仓库不会产生多余的提交。</li>
+            </ul>
+            <p>这里两次使用 <a href="https://github.com/actions/checkout/blob/v7.0.1/action.yml">actions/checkout</a>，分别把两个仓库放进 <code>source/</code> 和 <code>live/</code>。脚本只复制这一份 HTML，另建空标记。要加外部 CSS、脚本或图片，需要逐项加入检查、复制和暂存清单。</p>
+            <p>在 Desktop 的私有仓库中，检查并提交工作流和 <code>docs/</code> 下的两个文件，推送到 <code>main</code>。到 <strong>Actions → Publish website</strong> 展开日志。第一次的网页很可能与公开版完全相同，看到“网页没有变化，跳过推送。”就说明比较生效了。</p>
+            <p class="tip"><strong>本站多做了几步。</strong> 本站的首页在仓库根目录。工作流先测试画板、专注钟和打包规则，再从首页追踪本地链接，把用到的文章、图片、样式和脚本传到发布仓库根目录，最后逐个比对线上文件。你正在读的这篇笔记，也靠首页的一条链接进入发布清单。</p>
+          </section>
+
+          <section id="verify" aria-labelledby="verify-title">
+            <h2 id="verify-title"><span>05</span>验证第二次推送</h2>
+            <p>保持第一次打开的网站标签页不动。在 Codex 打开开发目录。单仓库用公开站点的本地目录，双仓库用 <code>site-work</code>。让 Codex 只改一句话。</p>
+            <figure class="snippet prompt">
+            <figcaption><span>给 Codex 的第二次任务</span><button type="button" data-copy="code-revision" hidden>复制</button></figcaption>
+            <pre tabindex="0" aria-label="给 Codex 的第二次任务"><code id="code-revision">只修改 docs/index.html，把“今天，我让网页第一次上线了。”改成“第二次推送，橘猫还在打盹。”
+确认旧句子只出现一次，再替换并检查差异。不要改动其他文件，暂不提交。</code></pre>
+          </figure>
+            <p>在 Desktop 检查只有这一行变化，提交并推送到 <code>main</code>。接下来按这个顺序检查，能很快找出哪一步出了问题。</p>
+            <ol class="steps">
+              <li><strong>改动已送达。</strong> 在 Desktop 的 <strong>History</strong> 里记下提交编号的前七位。打开开发仓库网页，在同一分支确认最新提交编号相同。</li>
+              <li><strong>发布已完成。</strong> 双仓库先检查私有仓库的 <strong>Publish website</strong> 是否对应这次推送，再找公开仓库里的 <strong>Publish website</strong> 提交。两个仓库各自生成提交，编号通常不同。两条路线最终都要在公开仓库<a href="https://docs.github.com/zh/actions/how-tos/monitor-workflows/view-workflow-run-history">查看 Actions 运行记录</a>，确认对应版本的 Pages 部署成功。</li>
+              <li><strong>访客看到了新内容。</strong> 在无痕窗口打开 <strong>Visit site</strong> 的公开网址，搜索“第二次推送，橘猫还在打盹。”，确认旧句子已经消失。再刷新先前的标签页，比较两边的结果。</li>
+            </ol>
+            <p>还可以直接让终端读取公开网页。项目站记得在网址末尾补上 <code>pages-lab/</code>。下面的命令应打印带新句子的那一行。只看到 HTTP 200 还无法判断拿到的是哪一版。</p>
+            <figure class="snippet">
+            <figcaption><span>终端 · 把 YOUR-NAME 换成你的 GitHub 用户名</span><button type="button" data-copy="code-verify" hidden>复制</button></figcaption>
+            <pre tabindex="0" aria-label="终端 · 把 YOUR-NAME 换成你的 GitHub 用户名"><code id="code-verify">url="https://YOUR-NAME.github.io/"
+curl -fsSL "$url" | grep -F '第二次推送，橘猫还在打盹。'</code></pre>
+          </figure>
+          </section>
+
+          <section id="troubleshoot" aria-labelledby="troubleshoot-title">
+            <h2 id="troubleshoot-title"><span>06</span>排错与回退</h2>
+            <dl class="checks">
+              <dt>Desktop 里有提交，GitHub 上没有</dt>
+              <dd>检查当前仓库、分支和 <strong>Push origin</strong>。如果改动在功能分支或云端任务里，先审阅并合并到 <code>main</code>。</dd>
+              <dt>推送后没看到工作流，或工作流显示红色</dt>
+              <dd>单仓库查看 Pages 的发布源。双仓库还要确认私有仓库已启用 Actions，工作流在 <code>.github/workflows/</code> 下，触发分支是 <code>main</code>。展开第一处失败步骤，先修复首页缺失、文件为空或缺少标题等问题。</dd>
+              <dt>日志出现 Permission denied (publickey)</dt>
+              <dd>核对目标仓库名、公钥所属仓库、私钥的 Secret 名称和换行。如果能读取却无法推送，再核对写入权限和分支保护规则。不要把私钥打印出来排错。</dd>
+              <dt>部署成功，网站报 404 或缺少样式</dt>
+              <dd>从 <strong>Settings → Pages</strong> 复制实际网址。检查发布目录顶层有没有小写的 <code>index.html</code>，路径大小写是否一致。若沿用单文件工作流，检查新增资源是否真的进入了公开仓库。</dd>
+              <dt>网页仍是旧版</dt>
+              <dd>先看公开仓库的 HTML 是否已更新，再核对最近一次 Pages 部署对应的提交。若两处都正确，用无痕窗口复查。只改了 README 时，示例工作流会跳过网站提交。</dd>
+            </dl>
+            <h3>想把刚才的修改撤回来</h3>
+            <p>在<strong>开发仓库</strong>打开 Desktop 的 <strong>History</strong>，右击需要撤回的提交，选 <strong>Revert Changes in Commit</strong>。检查生成的<a href="https://docs.github.com/zh/desktop/managing-commits/reverting-a-commit-in-github-desktop">还原提交</a>，再点 <strong>Push origin</strong>。等同一套流程跑完，确认网页重新显示第一版的句子。</p>
+            <p>所以，每次写完笔记，我都会从<a href="../index.html#notes">首页的开发笔记</a>点进来，像第一次来访的读者那样，找一找刚写下的那句话。</p>
+          </section>
+        </div>
+      </div>
+    </article>
+  </main>
+  <footer>
+    <div class="wrap footer-row">
+      <a href="../index.html#notes">← 更多开发笔记</a>
+      <a href="#top">回到顶部 ↑</a>
+    </div>
+  </footer>
+</body>
+</html>
