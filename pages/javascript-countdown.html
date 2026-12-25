@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0c22">
+  <title>切换标签页后，时钟会走慢吗？ · JavaScript | Austin 的开发笔记</title>
+  <meta name="description" content="模拟浏览器后台回调延迟，用 JavaScript 截止时间实现支持暂停、继续、重置和切回校准的倒计时。附可运行的单文件示例和测试方法。">
+  <link rel="canonical" href="https://austin020820-sys.github.io/pages/javascript-countdown.html">
+  <link rel="icon" type="image/svg+xml" href="../assets/cat.svg">
+  <link rel="stylesheet" href="../style.css?v=f0011889353d">
+  <link rel="stylesheet" href="guide.css">
+  <link rel="stylesheet" href="experiments.css">
+  <script src="guide.js" defer></script>
+  <script src="../tools.js" defer></script>
+  <script src="experiments.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip" href="#intro">跳到正文</a>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="../index.html" aria-label="Austin 首页">
+        <img src="../assets/cat.svg" alt="" width="38" height="33"><span>Austin</span>
+      </a>
+      <a class="notes-link" href="../index.html#notes">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        开发笔记
+      </a>
+      <a class="toc-jump" href="#directory">目录</a>
+      <button class="share" type="button" data-copy="link" hidden>复制链接</button>
+    </div>
+    <div class="progress" aria-hidden="true"></div>
+    <p class="sr-only" role="status" id="notice"></p>
+  </header>
+
+  <main>
+    <article aria-labelledby="title">
+      <header class="guide-cover">
+        <div class="wrap">
+          <p class="byline"><span>JavaScript 实战</span><time datetime="2026-12-25">2026 年 12 月 25 日</time></p>
+          <h1 id="title">切换标签页后，<br><span>时钟会走慢吗？</span></h1>
+          <p class="deck">模拟定时器漏掉 8 秒回调。<br>用截止时间修正读数，保留暂停前的零头。</p>
+        </div>
+      </header>
+      <div class="wrap reading">
+        <aside id="directory" class="contents" aria-label="文章目录">
+          <details open>
+            <summary>本文目录</summary>
+            <ol>
+              <li><a href="#try">让两只钟错开 8 秒</a></li>
+              <li><a href="#delay">回调为什么来晚了</a></li>
+              <li><a href="#deadline">把截止时间存下来</a></li>
+              <li><a href="#pause">暂停和继续的细节</a></li>
+              <li><a href="#build">写一个 30 秒倒计时</a></li>
+              <li><a href="#verify">怎么验证没有走慢</a></li>
+            </ol>
+          </details>
+          <a class="to-top" href="#top">回到顶部 ↑</a>
+        </aside>
+        <div class="prose" id="intro">
+          <p class="lead">离开页面 8 秒，回来时应该还剩多少秒？</p>
+          <p>假设你给自己一分钟休息，按下开始就切去另一个标签页。8 秒后，理想的读数是 <code>00:52</code>。可如果浏览器在这段时间里没有执行任何一次计时回调，靠回调次数计算余量的钟可能还停在 <code>01:00</code>。</p>
+          <p>首页的<a href="../index.html#works">日落专注钟</a>在开始时记下结束时刻。回到页面时，用这个时刻减去现在的时间，就能算出准确的剩余时间。下面先把这个误差做出来，再写一个可以在本机运行的倒计时。</p>
+
+          <section id="try" aria-labelledby="try-title">
+            <h2 id="try-title"><span>01</span>让两只钟错开 8 秒</h2>
+            <p>下面的时间由你控制。先点“正常走 1 秒”，两只钟都会变成 <code>00:59</code>。再点“跳过 8 秒回调”，模拟这 8 秒里没有定时器回调、回到页面时只重新读取一次当前时间。先猜猜两边会显示什么。</p>
+            <figure class="experiment" data-experiment="clocks" hidden>
+              <figcaption>虚拟时间 · 两只钟都从 60 秒开始</figcaption>
+              <dl>
+                <div><dt>按回调次数</dt><dd class="by-tick">01:00</dd></div>
+                <div><dt>按截止时间</dt><dd class="by-time">01:00</dd></div>
+              </dl>
+              <p role="status"></p>
+              <div class="lab-actions">
+                <button type="button" class="tick">正常走 1 秒</button>
+                <button type="button" class="skip-ticks main-button">跳过 8 秒回调</button>
+                <button type="button" class="reset-example">重置</button>
+              </div>
+            </figure>
+            <p>从开始算起已经过去 9 秒，右边应该是 <code>00:51</code>。左边只收到一次“减一秒”的命令，仍然是 <code>00:59</code>。再正常走一秒，差距还是 8 秒。右边复用了本站的倒计时逻辑，这里把真实时钟换成了可控制的输入。</p>
+            <p class="tip">这个实验故意跳过几次回调，方便稳定复现。真实浏览器可能只延迟一部分回调，也可能在短时间切换时完全看不出差别。你也可以多点几次跳过按钮，观察误差如何累积。</p>
+          </section>
+
+          <section id="delay" aria-labelledby="delay-title">
+            <h2 id="delay-title"><span>02</span>回调为什么来晚了</h2>
+            <p>最直观的实现，是每隔 1000 毫秒把一个数字减一。把下面的例子贴进一个空白页面的控制台。它只运行五次，打印本来打算走过的秒数和实际经过的毫秒数。</p>
+            <figure class="snippet">
+              <figcaption><span>控制台 · 比较回调次数和实际耗时</span><button type="button" data-copy="code-drift" hidden>复制</button></figcaption>
+              <pre tabindex="0" aria-label="控制台 · 比较回调次数和实际耗时"><code id="code-drift">{
+  const start = performance.now();
+  let calls = 0;
+  const id = setInterval(() =&gt; {
+    calls += 1;
+    const elapsed = Math.round(performance.now() - start);
+    console.log('第', calls, '次，已过', elapsed, '毫秒');
+    if (calls === 5) clearInterval(id);
+  }, 1000);
+}</code></pre>
+            </figure>
+            <p><a href="https://developer.mozilla.org/zh-CN/docs/Web/API/Window/setInterval"><code>setInterval</code></a> 的间隔告诉浏览器希望何时再次执行函数。主线程可能正在处理点击、布局或一段耗时的脚本，回调只能等它有空。浏览器还会对<a href="https://developer.mozilla.org/zh-CN/docs/Web/API/Page_Visibility_API">后台页面的定时器</a>进行限制，降低电量和处理器消耗。</p>
+            <p>如果第五次回调发生在第 7 秒，程序里只执行过五次减法，就少算了两秒。把刷新频率改成每 100 毫秒一次，再固定减 100 毫秒，也会遇到同样的问题。只要经过时间依赖回调次数，漏掉的时间就没有被记录。</p>
+          </section>
+
+          <section id="deadline" aria-labelledby="deadline-title">
+            <h2 id="deadline-title"><span>03</span>把截止时间存下来</h2>
+            <p>我把这只钟拆成两个问题。第一个是“什么时候结束”，只在开始或继续时计算。第二个是“现在该显示什么”，每次有机会更新界面时都可以重算。</p>
+            <figure class="snippet">
+              <figcaption><span>JavaScript · 给时间传入明确的数字</span><button type="button" data-copy="code-math" hidden>复制</button></figcaption>
+              <pre tabindex="0" aria-label="JavaScript · 给时间传入明确的数字"><code id="code-math">{
+  const startedAt = 10000;
+  const duration = 60000;
+  const endAt = startedAt + duration;
+  const remaining = now =&gt; Math.max(0, endAt - now);
+  console.log(remaining(11000));  // 59000
+  console.log(remaining(19000));  // 51000
+  console.log(remaining(75000));  // 0
+}</code></pre>
+            </figure>
+            <p>以上数字都用毫秒。开始时刻是 10000，时长是 60000，截止时刻就是 70000。无论中间执行了几次代码，只要此刻是 19000，余量就一定是 51000。<code>Math.max</code> 给读数设了下限，即使回来时早已结束，也只显示零。</p>
+            <h3>为什么显示秒数要向上取整</h3>
+            <p>假如还剩 200 毫秒，倒计时仍在进行，应该显示 <code>00:01</code>。我只在绘制文字时用 <code>Math.ceil</code>。内部保留毫秒值，否则每暂停、继续一次，都可能多出或丢掉一小段时间。</p>
+            <figure class="snippet">
+              <figcaption><span>JavaScript · 从毫秒得到分秒</span><button type="button" data-copy="code-format" hidden>复制</button></figcaption>
+              <pre tabindex="0" aria-label="JavaScript · 从毫秒得到分秒"><code id="code-format">function formatTime(ms) {
+  const seconds = Math.ceil(Math.max(0, ms) / 1000);
+  const parts = [Math.floor(seconds / 60), seconds % 60];
+  return parts.map(n =&gt; String(n).padStart(2, '0')).join(':');
+}
+console.assert(formatTime(60000) === '01:00');
+console.assert(formatTime(1) === '00:01');
+console.assert(formatTime(-20) === '00:00');</code></pre>
+            </figure>
+          </section>
+
+          <section id="pause" aria-labelledby="pause-title">
+            <h2 id="pause-title"><span>04</span>暂停和继续的细节</h2>
+            <p>把计时器先设成 30 秒。开始后经过 1250 毫秒，你按下暂停。此刻界面上会显示 <code>00:29</code>，但真正需要保存的余量只有 <code>28750</code> 毫秒。如果拿显示出来的 29 秒重新开始，这次就会多出 250 毫秒。</p>
+            <ol class="steps">
+              <li><strong>开始。</strong> 用当前时间加上余量得到截止时刻，创建一个刷新任务。正在运行时，避免额外创建第二个任务。</li>
+              <li><strong>暂停。</strong> 先用点击发生时的时间再算一次余量，然后停止刷新，清掉截止时刻。若余量已经为零，直接进入结束状态。</li>
+              <li><strong>继续。</strong> 重新取当前时间，加上上次保留的 28750 毫秒。即使暂停了十分钟，剩余时间也应保持不变。</li>
+              <li><strong>重置。</strong> 清除定时器，恢复初始时长和按钮文字。让任何晚到的刷新都能发现现在没有计时任务。</li>
+            </ol>
+            <p>可以用下面这段小测试检查暂停是否精确。继续后只过 750 毫秒，余量就应恰好到 28 秒。把中间的暂停时间换成别的值，结果应该不变。</p>
+            <figure class="snippet">
+              <figcaption><span>JavaScript · 不用真的等十分钟</span><button type="button" data-copy="code-fraction" hidden>复制</button></figcaption>
+              <pre tabindex="0" aria-label="JavaScript · 不用真的等十分钟"><code id="code-fraction">{
+  const firstEnd = 30000;
+  const frozen = firstEnd - 1250;
+  const resumeAt = 601250;
+  const nextEnd = resumeAt + frozen;
+  const at = resumeAt + 750;
+  console.assert(frozen === 28750);
+  console.assert(nextEnd - at === 28000);
+}</code></pre>
+            </figure>
+          </section>
+
+          <section id="build" aria-labelledby="build-title">
+            <h2 id="build-title"><span>05</span>写一个 30 秒倒计时</h2>
+            <p>把下面整段保存为纯文本文件 <code>timer.html</code>，用浏览器打开。这个版本把时间缩短到 30 秒，便于测试。想改成首页的 25 分钟，只要把 <code>duration</code> 换成 <code>25 * 60 * 1000</code>，初始化时的 <code>paint()</code> 会更新读数。</p>
+            <figure class="snippet">
+              <figcaption><span>timer.html · 可直接运行</span><button type="button" data-copy="code-full" hidden>复制</button></figcaption>
+              <pre tabindex="0" aria-label="timer.html · 可直接运行"><code id="code-full">&lt;!doctype html&gt;
+&lt;html lang="zh-CN"&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+&lt;title&gt;按截止时间倒计时&lt;/title&gt;
+&lt;style&gt;
+  body {
+    margin: 15vh auto;
+    text-align: center;
+    background: #101129;
+    color: #ffcb8c;
+    font: 1rem/1.6 system-ui;
+  }
+  #clock { font: bold 3.5rem/1.8 monospace; }
+  button { min-width: 5rem; padding: .7rem; font: inherit; }
+&lt;/style&gt;
+&lt;h1&gt;倒计时练习&lt;/h1&gt;
+&lt;div id="clock" role="timer"&gt;00:30&lt;/div&gt;
+&lt;button id="toggle"&gt;开始&lt;/button&gt;
+&lt;button id="reset"&gt;重置&lt;/button&gt;
+&lt;p id="state" role="status"&gt;准备就绪&lt;/p&gt;
+&lt;script&gt;
+  const duration = 30000;
+  const clock = document.querySelector('#clock');
+  const toggle = document.querySelector('#toggle');
+  const state = document.querySelector('#state');
+  let left = duration;
+  let endAt = null;
+  let interval = null;
+
+  function paint() {
+    const seconds = Math.ceil(left / 1000);
+    const mm = Math.floor(seconds / 60);
+    const ss = seconds % 60;
+    const pad = n =&gt; String(n).padStart(2, '0');
+    clock.textContent = pad(mm) + ':' + pad(ss);
+  }
+
+  function stop() {
+    clearInterval(interval);
+    interval = null;
+    endAt = null;
+  }
+
+  function refresh() {
+    if (endAt === null) return;
+    left = Math.max(0, endAt - Date.now());
+    paint();
+    if (left === 0) {
+      stop();
+      toggle.textContent = '再来一次';
+      state.textContent = '计时结束';
+    }
+  }
+
+  toggle.onclick = () =&gt; {
+    if (endAt !== null) {
+      refresh();
+      if (left === 0) return;
+      stop();
+      toggle.textContent = '继续';
+      state.textContent = '已暂停';
+      return;
+    }
+    if (left === 0) left = duration;
+    endAt = Date.now() + left;
+    toggle.textContent = '暂停';
+    state.textContent = '计时中';
+    interval = setInterval(refresh, 250);
+    refresh();
+  };
+
+  document.querySelector('#reset').onclick = () =&gt; {
+    stop();
+    left = duration;
+    toggle.textContent = '开始';
+    state.textContent = '准备就绪';
+    paint();
+  };
+
+  document.addEventListener('visibilitychange', refresh);
+  window.addEventListener('pageshow', refresh);
+  paint();
+&lt;/script&gt;
+&lt;/html&gt;</code></pre>
+            </figure>
+            <p>每 250 毫秒刷新一次只是为了让读数看起来及时。把间隔改为 1000 毫秒，截止时刻仍然相同。前者在前台通常能更快显示刚跨过的秒数，后台则不能保证每次都按计划执行。</p>
+            <p>从别的标签页切回来时，<a href="https://developer.mozilla.org/zh-CN/docs/Web/API/Document/visibilitychange_event"><code>visibilitychange</code></a> 会给页面一次校准机会。通过浏览器前进、后退恢复页面时，<a href="https://developer.mozilla.org/zh-CN/docs/Web/API/Window/pageshow_event"><code>pageshow</code></a> 也会调用同一个刷新函数。这两个事件只重算余量，不会另外启动一个计时器。</p>
+          </section>
+
+          <section id="verify" aria-labelledby="verify-title">
+            <h2 id="verify-title"><span>06</span>怎么验证没有走慢</h2>
+            <p>打开刚才的 <code>timer.html</code>，拿手机秒表作对照。可以按下列顺序测试，避免把界面刷新稍晚误判成计时逻辑出了问题。</p>
+            <dl class="checks">
+              <dt>切出约 8 秒，再切回来</dt>
+              <dd>如果从开始算起实际过去约 8 秒，应看到接近 <code>00:22</code> 的读数。手动切换有耗时，允许显示相差一秒。要验证精确数字，请回到<a href="#try">虚拟时间实验</a>。</dd>
+              <dt>暂停后等 5 秒，再继续</dt>
+              <dd>暂停期间读数应该冻结。继续后从剩余时间接着走，不能跳回原来的截止时刻。反复暂停和继续，也不该越走越快。</dd>
+              <dt>运行中按重置</dt>
+              <dd>读数回到 <code>00:30</code>，按钮显示“开始”。再等两秒，数字依然不动，说明旧的刷新任务没有继续扣时间。</dd>
+              <dt>离开超过 30 秒</dt>
+              <dd>返回时应看到 <code>00:00</code> 和“再来一次”，点击后可以重新开始。页面若被系统挂起，结束提示可能要到恢复执行时才能显示。</dd>
+            </dl>
+            <h3>选择哪一种时间来源</h3>
+            <p>这里用 <a href="https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Global_Objects/Date/now"><code>Date.now()</code></a> 表示现实中的截止时刻。电脑休眠后再打开，时间差会包含这段间隔。手动修改系统时间也会影响读数。测量一小段程序耗时，通常适合用单调递增的 <a href="https://developer.mozilla.org/zh-CN/docs/Web/API/Performance/now"><code>performance.now()</code></a>，它在设备休眠时的表现可能因平台而异。两种时钟的起点不同，不能混着相减。</p>
+            <p class="tip">这份示例和首页时钟都把状态保存在当前页面。关闭弹窗只会收起时钟，刷新或关闭整个页面会丢失进度。若将来要支持刷新恢复，需要另外保存运行状态、截止时刻或暂停余量，并在页面加载时重算。</p>
+            <p>回到<a href="../index.html#works">首页的日落专注钟</a>，选 5 分钟休息，开始后关掉弹窗。右下角的小钟仍然在走。它和弹窗里的大数字都从同一份余量读取时间。</p>
+          </section>
+        </div>
+      </div>
+    </article>
+  </main>
+  <footer>
+    <div class="wrap footer-row">
+      <a href="../index.html#notes">← 更多开发笔记</a>
+      <a href="#top">回到顶部 ↑</a>
+    </div>
+  </footer>
+</body>
+</html>

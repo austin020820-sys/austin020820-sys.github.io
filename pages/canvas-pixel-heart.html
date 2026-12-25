@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0c22">
+  <title>像素心放大后，怎样保持清晰？ · Canvas | Austin 的开发笔记</title>
+  <meta name="description" content="用同一颗像素心比较平滑缩放与逐格重绘，区分 CSS 预览、Canvas 位图和 PNG 尺寸。附可运行的 HTML 和下载示例。">
+  <link rel="canonical" href="https://austin020820-sys.github.io/pages/canvas-pixel-heart.html">
+  <link rel="icon" type="image/svg+xml" href="../assets/cat.svg">
+  <link rel="stylesheet" href="../style.css?v=f0011889353d">
+  <link rel="stylesheet" href="guide.css">
+  <link rel="stylesheet" href="experiments.css">
+  <script src="guide.js" defer></script>
+  <script src="../tools.js" defer></script>
+  <script src="experiments.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip" href="#intro">跳到正文</a>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="../index.html" aria-label="Austin 首页">
+        <img src="../assets/cat.svg" alt="" width="38" height="33"><span>Austin</span>
+      </a>
+      <a class="notes-link" href="../index.html#notes">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        开发笔记
+      </a>
+      <a class="toc-jump" href="#directory">目录</a>
+      <button class="share" type="button" data-copy="link" hidden>复制链接</button>
+    </div>
+    <div class="progress" aria-hidden="true"></div>
+    <p class="sr-only" role="status" id="notice"></p>
+  </header>
+
+  <main>
+    <article aria-labelledby="title">
+      <header class="guide-cover">
+        <div class="wrap">
+          <p class="byline"><span>Canvas 实战</span><time datetime="2026-12-25">2026 年 12 月 25 日</time></p>
+          <h1 id="title">像素心放大后，<br><span>怎样保持清晰？</span></h1>
+          <p class="deck">从 16 × 16 的小画布到透明 PNG。<br>放大看边缘，再动手画出每一格。</p>
+        </div>
+      </header>
+      <div class="wrap reading">
+        <aside id="directory" class="contents" aria-label="文章目录">
+          <details open>
+            <summary>本文目录</summary>
+            <ol>
+              <li><a href="#compare">先把两颗心放大</a></li>
+              <li><a href="#sizes">分清三种尺寸</a></li>
+              <li><a href="#pixels">两种缩放分别怎么管</a></li>
+              <li><a href="#redraw">从坐标算出每个色块</a></li>
+              <li><a href="#export">做一张可下载的 PNG</a></li>
+              <li><a href="#check">用像素值验收</a></li>
+            </ol>
+          </details>
+          <a class="to-top" href="#top">回到顶部 ↑</a>
+        </aside>
+        <div class="prose" id="intro">
+          <p class="lead">这颗心只占 118 格，剩下 138 格都是透明的。</p>
+          <p>首页<a href="../index.html#works">像素画板</a>里的红心，最窄的地方只有两格。把它直接拉大，白色高光可能变成一团粉色，深紫色的轮廓也会发虚。可即使把屏幕上的预览调得很清楚，保存的文件仍有可能只有 16 × 16 像素。</p>
+          <p>我们从同一份心形数据出发，分别处理预览和导出。最后，你会得到一张 512 × 512 的透明 PNG，还能用几个具体的像素值验证它。</p>
+
+          <section id="compare" aria-labelledby="compare-title">
+            <h2 id="compare-title"><span>01</span>先把两颗心放大</h2>
+            <p>试着盯住左上角的白色高光。两边读的是首页画板里的同一组颜色。左边把小画布平滑放大，右边把每格重新画成一个实心方块。点“放大左上角”，看看深紫、桃粉和白色交界的地方。</p>
+            <figure class="experiment" data-experiment="pixels" hidden>
+              <figcaption>放大对照 · 同一颗像素心</figcaption>
+              <div class="hearts">
+                <div>
+                  <canvas class="smooth" width="512" height="512" role="img" aria-label="平滑放大的预览，颜色在相邻格子间过渡"></canvas>
+                  <span>默认平滑</span>
+                </div>
+                <div>
+                  <canvas class="sharp" width="512" height="512" role="img" aria-label="逐格重绘的预览，每一格都是单一颜色"></canvas>
+                  <span>逐格重绘</span>
+                </div>
+              </div>
+              <p role="status"></p>
+              <div class="lab-actions">
+                <button type="button" class="zoom main-button">放大左上角</button>
+                <a class="download-heart" href="../assets/pixel-heart-512.png" download="pixel-heart-512.png">下载 512 × 512 PNG</a>
+              </div>
+            </figure>
+            <p>平滑缩放会参考附近像素的颜色。对于照片，这种过渡往往很自然。对这颗心来说，一块严格的白色旁边应该立刻接上红色，多出来的过渡色会让小方格显得不干净。</p>
+            <p>放大局部后也可以点下载。预览只截取 4 × 4 格，导出的文件始终保留完整的 16 × 16 格。也可以<a href="../assets/pixel-heart-512.png">打开 PNG 原图</a>，用浏览器的保存图片功能下载。把图放在浅色和深色背景上各看一次，外圈都应该透出下面的颜色。</p>
+          </section>
+
+          <section id="sizes" aria-labelledby="sizes-title">
+            <h2 id="sizes-title"><span>02</span>分清三种尺寸</h2>
+            <p>同一张图，屏幕上看到的宽度、画布内部的像素数和文件尺寸可以各不相同。下面用这颗心来算一遍。</p>
+            <dl class="addresses">
+              <div><dt>原始图案</dt><dd><code>16 列 × 16 行 = 256 格</code></dd></div>
+              <div><dt>桌面预览</dt><dd><code>16 列 × 16 = 256 CSS 像素宽</code></dd></div>
+              <div><dt>文件导出</dt><dd><code>16 列 × 32 = 512 像素宽</code></dd></div>
+            </dl>
+            <p>原图总共有 16 列、16 行。预览时，每一列在页面上占 16 个 CSS 像素。导出时，把每格画成 32 × 32 个实际图像像素，文件的宽和高就都是 512。</p>
+            <figure class="snippet">
+              <figcaption><span>HTML 与 CSS · 调整屏幕预览</span><button type="button" data-copy="code-preview" hidden>复制</button></figcaption>
+              <pre tabindex="0" aria-label="HTML 与 CSS · 调整屏幕预览"><code id="code-preview">&lt;canvas id="heart" width="16" height="16"&gt;&lt;/canvas&gt;
+&lt;style&gt;
+  #heart {
+    width: min(256px, 100%);
+    height: auto;
+    image-rendering: pixelated;
+  }
+&lt;/style&gt;</code></pre>
+            </figure>
+            <p>HTML 上的 <code>width</code> 和 <code>height</code> 决定这块画布内部的位图尺寸。CSS 只为页面上的显示安排空间。用上面的写法，预览最多宽 256 个 CSS 像素，但直接导出这块画布仍然只得到 16 × 16 的文件。</p>
+            <p class="tip">要得到指定大小的头像，直接设置导出画布的像素宽高。即使电脑使用高分辨率屏幕，512 像素的交付尺寸也不用再乘 <code>devicePixelRatio</code>。</p>
+          </section>
+
+          <section id="pixels" aria-labelledby="pixels-title">
+            <h2 id="pixels-title"><span>03</span>两种缩放分别怎么管</h2>
+            <h3>页面显示靠 CSS</h3>
+            <p><a href="https://developer.mozilla.org/zh-CN/docs/Web/CSS/Reference/Properties/image-rendering"><code>image-rendering: pixelated</code></a> 适合像素图预览。尽量让显示宽度是 16 的整数倍，例如 128、256 或 320。若把 16 格硬塞到 253 像素宽的区域，每格平均宽 15.8125 像素，边界就难以全部落在整数位置。</p>
+            <h3>画布之间复制靠绘图上下文</h3>
+            <p>如果你手上已经有一个 16 × 16 的画布，想把它拷贝到一块更大的画布，可以在调用 <code>drawImage</code> 前关闭目标上下文的<a href="https://developer.mozilla.org/zh-CN/docs/Web/API/CanvasRenderingContext2D/imageSmoothingEnabled">图像平滑</a>。以下代码放在原图画好之后运行。完整示例会介绍另一种直接重绘的方法。</p>
+            <figure class="snippet">
+              <figcaption><span>JavaScript · 从已画好的小画布复制</span><button type="button" data-copy="code-nearest" hidden>复制</button></figcaption>
+              <pre tabindex="0" aria-label="JavaScript · 从已画好的小画布复制"><code id="code-nearest">const source = document.querySelector('#heart');
+const target = document.createElement('canvas');
+target.width = target.height = 512;
+const pen = target.getContext('2d');
+pen.imageSmoothingEnabled = false;
+pen.drawImage(source, 0, 0, target.width, target.height);</code></pre>
+            </figure>
+            <p>这里的开关只作用于绘图时的图像缩放，管不到 CSS 布局。还要先设置宽高。即使把 <a href="https://developer.mozilla.org/zh-CN/docs/Web/API/HTMLCanvasElement/width"><code>canvas.width</code></a> 赋成原来的值，也会清空画面并重置上下文状态。</p>
+          </section>
+
+          <section id="redraw" aria-labelledby="redraw-title">
+            <h2 id="redraw-title"><span>04</span>从坐标算出每个色块</h2>
+            <p>首页画板已经知道每一格是什么颜色。所以导出时我直接读格子，画一遍更大的心。用 <code>.</code> 表示透明，<code>0</code> 表示深紫，<code>2</code> 表示珊瑚红，<code>b</code> 表示白色。看看第三行 <code>...0000..0000...</code>，前三格透明，接下来四格是轮廓。</p>
+            <p>从零开始数，第一块深紫色的坐标是 <code>(3, 2)</code>。乘以 32 后，它在导出画布上的左上角就是 <code>(96, 64)</code>。这一格会填满横坐标 96 到 127、纵坐标 64 到 95 的所有像素。</p>
+            <figure class="snippet">
+              <figcaption><span>JavaScript · 在空白画布上画一格</span><button type="button" data-copy="code-cell" hidden>复制</button></figcaption>
+              <pre tabindex="0" aria-label="JavaScript · 在空白画布上画一格"><code id="code-cell">const tile = document.createElement('canvas');
+tile.width = tile.height = 512;
+const brush = tile.getContext('2d');
+const scale = 512 / 16;
+brush.fillStyle = '#39244f';
+brush.fillRect(3 * scale, 2 * scale, scale, scale);</code></pre>
+            </figure>
+            <p><a href="https://developer.mozilla.org/zh-CN/docs/Web/API/CanvasRenderingContext2D/fillRect"><code>fillRect</code></a> 的后两个参数是宽和高。这里没有缩放一张已经存在的图。只要坐标和宽高都是整数，且没有额外的旋转或位移，每格就会画成边界对齐的纯色方块。</p>
+            <p>新建的画布默认透明，遇到句点直接跳过即可。如果复用上一帧的画布，又没有重新设置尺寸，记得先调用 <code>clearRect</code>。否则擦掉一格后，那一格的旧颜色会留在导出结果里。</p>
+          </section>
+
+          <section id="export" aria-labelledby="export-title">
+            <h2 id="export-title"><span>05</span>做一张可下载的 PNG</h2>
+            <p>新建纯文本文件 <code>heart.html</code>，把下面整段复制进去，保存后用浏览器打开。代码自带心形和五种颜色，不需要图片文件、第三方库或本地服务器。不要把前面的小片段重复粘进来。</p>
+            <figure class="snippet">
+              <figcaption><span>heart.html · 可直接运行</span><button type="button" data-copy="code-full" hidden>复制</button></figcaption>
+              <pre tabindex="0" aria-label="heart.html · 可直接运行"><code id="code-full">&lt;!doctype html&gt;
+&lt;html lang="zh-CN"&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+&lt;title&gt;一颗像素心&lt;/title&gt;
+&lt;style&gt;
+  body {
+    background: #101129;
+    color: white;
+    font: 1rem/1.6 system-ui;
+    text-align: center;
+    padding: 1rem;
+  }
+  #heart {
+    width: min(256px, 100%);
+    height: auto;
+    image-rendering: pixelated;
+    background: repeating-conic-gradient(
+      #8a87a3 0 25%, #aba8c0 0 50%
+    ) 0 0 / 24px 24px;
+  }
+  a { display: inline-block; padding: .75rem; color: #ffcb8c; }
+&lt;/style&gt;
+&lt;h1&gt;一颗像素心&lt;/h1&gt;
+&lt;canvas id="heart" width="16" height="16"&gt;像素心&lt;/canvas&gt;
+&lt;p id="check"&gt;&lt;/p&gt;
+&lt;a id="save" download="heart-practice-512.png"&gt;下载透明 PNG&lt;/a&gt;
+&lt;script&gt;
+  const rows = [
+    '................',
+    '................',
+    '...0000..0000...',
+    '..033330033330..',
+    '.03222233222230.',
+    '.03bb2222222230.',
+    '.03b22222222220.',
+    '.02222222222210.',
+    '..022222222210..',
+    '...0222222210...',
+    '....02222210....',
+    '.....022210.....',
+    '......0210......',
+    '.......00.......',
+    '................',
+    '................'
+  ];
+  const colors = {
+    '0': '#39244f', '1': '#c63360', '2': '#ff586c',
+    '3': '#ffa0a3', b: '#ffffff'
+  };
+
+  function draw(canvas, scale) {
+    canvas.width = canvas.height = 16 * scale;
+    const ctx = canvas.getContext('2d');
+    rows.forEach((row, y) =&gt; {
+      [...row].forEach((cell, x) =&gt; {
+        if (cell === '.') return;
+        ctx.fillStyle = colors[cell];
+        ctx.fillRect(x * scale, y * scale, scale, scale);
+      });
+    });
+  }
+
+  draw(document.querySelector('#heart'), 1);
+  const png = document.createElement('canvas');
+  draw(png, 32);
+  const ctx = png.getContext('2d');
+  const alpha = ctx.getImageData(0, 0, 1, 1).data[3];
+  const center = ctx.getImageData(256, 256, 1, 1).data;
+  document.querySelector('#check').textContent =
+    png.width + ' × ' + png.height + '，角落透明度通道 ' + alpha
+    + '，中心像素 ' + center.join(', ');
+
+  const save = document.querySelector('#save');
+  png.toBlob(blob =&gt; {
+    if (!blob) {
+      save.textContent = 'PNG 生成失败';
+      return;
+    }
+    save.href = URL.createObjectURL(blob);
+  }, 'image/png');
+&lt;/script&gt;
+&lt;/html&gt;</code></pre>
+            </figure>
+            <p>这里调用了两次 <code>draw</code>。第一次把每格画成一个像素，交给页面预览。第二次在独立的画布上每格画 32 个像素宽。<a href="https://developer.mozilla.org/zh-CN/docs/Web/API/HTMLCanvasElement/toBlob"><code>toBlob</code></a> 把第二块画布编码成 PNG 文件数据，<code>URL.createObjectURL</code> 为它生成一个供下载的临时网址。预览下的棋盘格只是 CSS 背景，因此不会被写入图片。</p>
+            <p>这个例子在页面加载时只生成一次下载链接，关掉页面后浏览器会回收临时网址。如果要做成可以重复生成的编辑器，记得在替换旧链接后用 <code>URL.revokeObjectURL</code> 释放旧网址。首页画板处理的是小图，使用了 <a href="https://developer.mozilla.org/zh-CN/docs/Web/API/HTMLCanvasElement/toDataURL"><code>toDataURL</code></a> 直接生成数据网址。</p>
+          </section>
+
+          <section id="check" aria-labelledby="check-title">
+            <h2 id="check-title"><span>06</span>用像素值验收</h2>
+            <p>打开示例，先看图片下方的数字。尺寸应为 <code>512 × 512</code>，左上角透明度通道为 <code>0</code>，中心读数为 <code>255, 88, 108, 255</code>。最后一个数是 Alpha，255 表示完全不透明。取样位置 <code>(256, 256)</code> 对应原图第 8 列、第 8 行，都是从零开始数。</p>
+            <p>还可以在完整示例的脚本末尾加入下面的检查。<a href="https://developer.mozilla.org/zh-CN/docs/Web/API/CanvasRenderingContext2D/getImageData"><code>getImageData</code></a> 每个像素给出红、绿、蓝、透明度四个数，正好能检验刚才算过的边界。</p>
+            <figure class="snippet">
+              <figcaption><span>JavaScript · 检查边界两侧</span><button type="button" data-copy="code-check" hidden>复制</button></figcaption>
+              <pre tabindex="0" aria-label="JavaScript · 检查边界两侧"><code id="code-check">const pixel = (x, y) =&gt; Array.from(
+  ctx.getImageData(x, y, 1, 1).data
+);
+console.assert(pixel(95, 64)[3] === 0, '左侧应透明');
+console.assert(pixel(96, 64).join() === '57,36,79,255', '轮廓颜色');
+console.assert(pixel(127, 95).join() === '57,36,79,255', '色块右下角');
+console.assert(pixel(256, 256).join() === '255,88,108,255', '中心颜色');</code></pre>
+            </figure>
+            <dl class="checks">
+              <dt>下载后还是 16 × 16</dt>
+              <dd>检查保存函数读的是不是用于导出的 <code>png</code>，并在访达的“显示简介”里核对文件尺寸。浏览器的显示宽度不能代替这个读数。</dd>
+              <dt>背景出现实心白色或棋盘格</dt>
+              <dd>查找是否先用白色铺满了画布，或者把预览背景也画进了位图。保留透明格，使用支持透明度的 PNG 格式。</dd>
+              <dt>原图清楚，换个地方看又发虚</dt>
+              <dd>先在查看器里按 100% 显示原图。聊天软件或网页可能再次采样缩略图。保留原文件，发布时尽量使用整数倍显示尺寸。</dd>
+            </dl>
+            <p class="tip">最后做个小改动。把 <code>'2'</code> 对应的颜色换成薄荷绿 <code>#5fdbc3</code>。记得把最后一条断言里的旧颜色也换掉。中心像素应变成 <code>95, 219, 195, 255</code>，角落仍然透明。这样你就知道预览和导出读的是同一份图案。</p>
+            <p>如果想在心形上继续画，回到<a href="../index.html#works">首页的像素画板</a>。那里的橡皮擦、撤销和下载都在操作这 256 个格子。</p>
+          </section>
+        </div>
+      </div>
+    </article>
+  </main>
+  <footer>
+    <div class="wrap footer-row">
+      <a href="../index.html#notes">← 更多开发笔记</a>
+      <a href="#top">回到顶部 ↑</a>
+    </div>
+  </footer>
+</body>
+</html>

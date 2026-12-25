@@ -8,7 +8,7 @@
   <title>Austin 的个人主页 · 作品与笔记</title>
   <link rel="canonical" href="https://austin020820-sys.github.io/">
   <link rel="icon" type="image/svg+xml" href="assets/cat.svg">
-  <link rel="stylesheet" href="style.css?v=d54ab0424c17">
+  <link rel="stylesheet" href="style.css?v=f0011889353d">
   <script src="tools.js" defer></script>
   <script src="app.js" defer></script>
 </head>
@@ -123,31 +123,25 @@
       <h2 id="notes-title"><svg aria-hidden="true"><use href="#book"/></svg>开发笔记</h2>
       <div class="entries">
         <a class="guide-link" href="pages/codex-github-pages.html" target="_blank" rel="noopener">
-          <span class="topic">GitHub Pages</span>
+          <span class="topic pages">GitHub Pages</span>
           <span>用 Codex 写网页，推送到 GitHub 后自动部署<span class="sr-only">（新标签页）</span></span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
-        <details>
-          <summary><span class="topic">Git</span><span>提交后，GitHub 怎么没变？</span></summary>
-          <div class="entry">
-            <p>拿这个网站的 README 做个实验。改一行字，在 GitHub Desktop 里点 Commit，打开 History 就能看到新记录。这时去 GitHub 看，文件还是旧版本。</p>
-            <p>Commit 把版本记在本机。点一下 <strong>Push origin</strong>，才会把提交推到远端。推送完成后，在 GitHub 打开同一分支，对照两边最新提交编号的前七位，就能检查同步结果。</p>
-          </div>
-        </details>
-        <details>
-          <summary><span class="topic">Canvas</span><span>像素心放大后，怎样保持清晰？</span></summary>
-          <div class="entry">
-            <p>画板里的心形只有 16 格宽。把它放大时，浏览器通常会在相邻颜色之间做平滑处理，方块的边缘就糊了。</p>
-            <p>我给预览加上 <code>image-rendering: pixelated</code>。保存图片时，再把每一格画成 32 × 32 的实心色块。你下载到的图有 512 × 512 个像素，透明的地方依然透明。</p>
-          </div>
-        </details>
-        <details>
-          <summary><span class="topic">JavaScript</span><span>切换标签页后，时钟会走慢吗？</span></summary>
-          <div class="entry">
-            <p>浏览器会减少后台标签页运行定时器的次数。如果每次回调只减一秒，切回来时就可能发现钟走慢了。</p>
-            <p>日落专注钟在开始时记住结束时间。每次刷新数字，都用结束时间减去当前时间。回到这个页面时再算一次，就能显示实际剩余的时间。</p>
-          </div>
-        </details>
+        <a class="guide-link" href="pages/git-commit-push.html" target="_blank" rel="noopener">
+          <span class="topic git">Git</span>
+          <span>提交后，GitHub 怎么没变？<span class="sr-only">（新标签页）</span></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a class="guide-link" href="pages/canvas-pixel-heart.html" target="_blank" rel="noopener">
+          <span class="topic canvas">Canvas</span>
+          <span>像素心放大后，怎样保持清晰？<span class="sr-only">（新标签页）</span></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a class="guide-link" href="pages/javascript-countdown.html" target="_blank" rel="noopener">
+          <span class="topic javascript">JavaScript</span>
+          <span>切换标签页后，时钟会走慢吗？<span class="sr-only">（新标签页）</span></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
       </div>
     </section>
 

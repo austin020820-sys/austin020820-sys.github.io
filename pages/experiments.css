@@ -1,0 +1,90 @@
+/* Small, local experiments embedded in the long-form notes. */
+.experiment {
+  margin: 1.4rem 0 1.7rem;
+  padding: 1.25rem 1.4rem;
+  background: #151731;
+  border: 1px solid var(--edge);
+  border-radius: .75rem;
+}
+.experiment figcaption {
+  color: var(--peach);
+  font-size: .94rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+.experiment dl, .hearts, .lab-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .8rem;
+  margin: 0;
+}
+.experiment dl > div, .hearts > div {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+.experiment dl > div + div { border-left: 1px solid #424563; }
+.experiment dt, .hearts span { color: var(--muted); font-size: .94rem; font-weight: 500; }
+.experiment dd { color: #ddd4ff; font: 600 1.26rem/1.7 var(--mono); }
+.experiment .changed, .experiment .by-time { color: #88ebd9; }
+.experiment .by-tick, .experiment .by-time { font-size: clamp(1.55rem,4vw,2.45rem); }
+.experiment [role="status"] {
+  margin: .95rem auto;
+  color: #d8d9ef;
+  text-align: center;
+  font-size: .94rem;
+  line-height: 1.7;
+}
+.lab-actions { flex-wrap: wrap; gap: .65rem; }
+.lab-actions button, .lab-actions .download-heart {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  min-height: 2.75rem;
+  padding: .42rem .95rem;
+  border: 1px solid #535875;
+  border-radius: .5rem;
+  color: var(--text);
+  font-size: .94rem;
+  font-weight: 600;
+  background: #1b1e40;
+}
+.lab-actions .main-button {
+  background: var(--peach);
+  color: var(--header);
+  border-color: var(--peach);
+}
+.hearts canvas {
+  width: min(100%, 16rem);
+  height: auto;
+  margin: 0 auto .4rem;
+  background: repeating-conic-gradient(#8a87a3 0 25%,#aba8c0 0 50%) 0 0 / 1.5rem 1.5rem;
+  border-radius: .4rem;
+}
+.hearts .sharp { image-rendering: pixelated; }
+@media (hover:hover) {
+  .lab-actions button:enabled:hover, .lab-actions .download-heart:hover { border-color: var(--peach); color: var(--peach); }
+  .lab-actions .main-button:enabled:hover { background: #ffdda7; color: var(--header); }
+}
+@media (max-width: 36rem) {
+  .experiment { padding: .95rem .8rem; }
+  .experiment dl, .hearts { gap: .35rem; }
+  .experiment dt, .hearts span { font-size: .83rem; }
+  .experiment dd { font-size: 1rem; }
+  .experiment [role="status"] { font-size: .9rem; text-align: left; }
+  .lab-actions { gap: .48rem; }
+  .lab-actions button, .lab-actions .download-heart { padding-inline: .65rem; font-size: .88rem; flex-grow: 1; }
+}
+@media (max-width: 26rem) {
+  .experiment[data-experiment="git"] dl { display: block; }
+  .experiment[data-experiment="git"] dl > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: .4rem;
+    border-left: 0;
+    border-bottom: 1px solid var(--edge);
+  }
+}

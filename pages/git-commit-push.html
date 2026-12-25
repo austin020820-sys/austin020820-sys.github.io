@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0c22">
+  <title>提交后，GitHub 怎么没变？ · Git | Austin 的开发笔记</title>
+  <meta name="description" content="跟着一行 README 练习保存、暂存、提交与推送。用 GitHub Desktop 和终端核对分支与提交编号，处理推送被拒、分支不同和网站未更新的问题。">
+  <link rel="canonical" href="https://austin020820-sys.github.io/pages/git-commit-push.html">
+  <link rel="icon" type="image/svg+xml" href="../assets/cat.svg">
+  <link rel="stylesheet" href="../style.css?v=f0011889353d">
+  <link rel="stylesheet" href="guide.css">
+  <link rel="stylesheet" href="experiments.css">
+  <script src="guide.js" defer></script>
+  <script src="experiments.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip" href="#intro">跳到正文</a>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="../index.html" aria-label="Austin 首页">
+        <img src="../assets/cat.svg" alt="" width="38" height="33"><span>Austin</span>
+      </a>
+      <a class="notes-link" href="../index.html#notes">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        开发笔记
+      </a>
+      <a class="toc-jump" href="#directory">目录</a>
+      <button class="share" type="button" data-copy="link" hidden>复制链接</button>
+    </div>
+    <div class="progress" aria-hidden="true"></div>
+    <p class="sr-only" role="status" id="notice"></p>
+  </header>
+
+  <main>
+    <article aria-labelledby="title">
+      <header class="guide-cover">
+        <div class="wrap">
+          <p class="byline"><span>Git 实战</span><time datetime="2026-12-25">2026 年 12 月 25 日</time></p>
+          <h1 id="title">提交后，<br><span>GitHub 怎么没变？</span></h1>
+          <p class="deck">改一行 README，跟着它从本地走到远端。<br>对照提交编号，找出改动卡在哪一步。</p>
+        </div>
+      </header>
+      <div class="wrap reading">
+        <aside id="directory" class="contents" aria-label="文章目录">
+          <details open>
+            <summary>本文目录</summary>
+            <ol>
+              <li><a href="#transfer">一行字经过哪几站</a></li>
+              <li><a href="#desktop">在 Desktop 里做一次</a></li>
+              <li><a href="#terminal">用命令行走一遍</a></li>
+              <li><a href="#compare">读懂两个提交编号</a></li>
+              <li><a href="#diagnose">推送不成功时怎么查</a></li>
+              <li><a href="#finish">仓库同步后再看网站</a></li>
+            </ol>
+          </details>
+          <a class="to-top" href="#top">回到顶部 ↑</a>
+        </aside>
+        <div class="prose" id="intro">
+          <p class="lead">明明写着“没有本地更改”，为什么网页还是旧的？</p>
+          <p>在 GitHub Desktop 里点完 <strong>Commit to main</strong>，左侧改动列表空了。打开 <strong>History</strong>，刚写的提交说明排在第一行。可一刷新 GitHub，README 里还是少了那句话。这三个现象可以同时成立。</p>
+          <p>我用一行 README 把这个过程拆开来看。先在页面里走一遍，再在自己的练习仓库里操作。做到最后，你可以用两个提交编号证明文件到了哪里，不必靠反复刷新来猜。</p>
+
+          <section id="transfer" aria-labelledby="transfer-title">
+            <h2 id="transfer-title"><span>01</span>一行字经过哪几站</h2>
+            <p>我们打算把“今天，我学会了推送。”写进 README。依次点下面的橙色按钮，特别留意第二次点击之后，哪一列已经变了，哪一列还停在原处。</p>
+            <figure class="experiment" data-experiment="git" hidden>
+              <figcaption>模拟练习 · 只在本页演示</figcaption>
+              <dl>
+                <div><dt>README</dt><dd>原文</dd></div>
+                <div><dt>本地 main</dt><dd>a71c204</dd></div>
+                <div><dt>GitHub main</dt><dd>a71c204</dd></div>
+              </dl>
+              <p role="status"></p>
+              <div class="lab-actions">
+                <button class="advance main-button" type="button">保存修改</button>
+                <button class="reset-example" type="button">重置</button>
+              </div>
+            </figure>
+            <p>这里的短编号是示例。点按钮只会改变上面的演示，不会连接账号或写入仓库。真正的 Git 会在这些地方记录改动。</p>
+            <ol class="steps">
+              <li><strong>工作区。</strong> 编辑器把文字保存进磁盘上的文件。你可以立刻在本地读到它，Git 也能发现它变了。</li>
+              <li><strong>暂存区。</strong> 你选出下一次提交要收进去的内容。用命令行时，<code>git add</code> 记下的是执行当时的文件版本。此后又改一行，需要再次选择它。</li>
+              <li><strong>本地仓库。</strong> <a href="https://git-scm.com/docs/git-commit">git commit</a> 把选好的内容记成一次提交，让当前分支指向它。此时可以断网查看历史。</li>
+              <li><strong>远端仓库。</strong> <a href="https://git-scm.com/docs/git-push">git push</a> 把需要的提交送到远端，请求更新对应分支。GitHub 接受更新后，其他人就能在那个分支看到它。</li>
+            </ol>
+            <p class="tip"><strong>No local changes</strong> 只说明当前没有待提交的文件改动。看一眼工具栏，如果显示 <strong>Push origin ↑ 1</strong>，还有一个本地提交等着发送。</p>
+          </section>
+
+          <section id="desktop" aria-labelledby="desktop-title">
+            <h2 id="desktop-title"><span>02</span>在 Desktop 里做一次</h2>
+            <h3>准备一个能放心试的仓库</h3>
+            <p>在 GitHub 新建一个自己的练习仓库，例如 <code>git-practice</code>，选 <strong>Private</strong> 并勾选添加 README。下文使用 <code>main</code> 分支。若你的默认分支叫别的名字，记得替换下文命令中的分支名。</p>
+            <ol class="steps">
+              <li>登录 GitHub Desktop，点 <strong>File → Clone Repository…</strong> 选中刚建的仓库。记住 <strong>Local path</strong>，再点 <strong>Clone</strong>。已经克隆过就直接打开本地副本。</li>
+              <li>顶部检查 <strong>Current Repository</strong> 和 <strong>Current Branch</strong>。点 <strong>Fetch origin</strong> 更新远端信息。新克隆的练习仓库应该没有待推送或拉取的提交。</li>
+              <li>从 <strong>Repository → Show in Finder</strong> 找到这个目录。用编辑器打开 <code>README.md</code>，在末尾另起一行写下 <code>今天，我学会了推送。</code> 并保存文件。也可以让 Codex 打开同一目录，使用下面这段话。</li>
+            </ol>
+            <figure class="snippet prompt">
+              <figcaption><span>给 Codex 的练习任务</span><button type="button" data-copy="code-prompt-edit" hidden>复制</button></figcaption>
+              <pre tabindex="0" aria-label="给 Codex 的练习任务"><code id="code-prompt-edit">请只在当前仓库的 README.md 末尾新增一行文字。
+今天，我学会了推送。
+如果这句话已经存在，保持原样。给我看文件差异和当前分支，先不要提交或推送。</code></pre>
+            </figure>
+            <h3>先停在 Commit 和 Push 之间</h3>
+            <p>在 <strong>Changes</strong> 点开 README，确认绿色新增行正是刚才那一句。只勾选这个文件，在 <strong>Summary</strong> 填“记录第一次推送练习”，点 <strong>Commit to main</strong>。如果出现其他人的改动，先确认来源，不要顺手一起提交。</p>
+            <p>现在先别推送。在 <strong>History</strong> 点最新提交，记下编号开头的七位。回到 GitHub 网页，在仓库的分支下拉框选 <code>main</code>，此时应该仍然看不到新句子。这个停顿正好复现了笔记开头的问题。</p>
+            <p>回到 Desktop，点 <a href="https://docs.github.com/zh/desktop/making-changes-in-a-branch/pushing-changes-to-github-from-github-desktop">Push origin</a>。等进度结束后刷新网页，展开 <strong>Commits</strong>，同时核对提交说明、编号和 README 的内容。七位前缀方便目测，有歧义时比较完整编号。</p>
+          </section>
+
+          <section id="terminal" aria-labelledby="terminal-title">
+            <h2 id="terminal-title"><span>03</span>用命令行走一遍</h2>
+            <p>这一节是 Desktop 的另一种操作方式。如果你已经完成上一步，可以直接去<a href="#compare">核对两端</a>，或给 README 再加一句不同的话。以下命令在仓库根目录逐行执行。先确认已配置 Git 身份，并且终端有该仓库的推送权限。</p>
+            <figure class="snippet">
+              <figcaption><span>终端 · 先核对目录、分支和差异</span><button type="button" data-copy="code-inspect" hidden>复制</button></figcaption>
+              <pre tabindex="0" aria-label="终端 · 先核对目录、分支和差异"><code id="code-inspect">git rev-parse --show-toplevel
+git status --short --branch
+git diff -- README.md</code></pre>
+            </figure>
+            <p>第一行输出应是你刚才打开的项目目录。状态首行通常是 <code>## main...origin/main</code>，下一行的 <code> M README.md</code> 表示工作区中有尚未暂存的改动。仔细读一遍差异，按 <kbd>q</kbd> 可以退出分页显示。</p>
+            <figure class="snippet">
+              <figcaption><span>终端 · 选择内容并检查下一次提交</span><button type="button" data-copy="code-stage" hidden>复制</button></figcaption>
+              <pre tabindex="0" aria-label="终端 · 选择内容并检查下一次提交"><code id="code-stage">git add -- README.md
+git diff --cached</code></pre>
+            </figure>
+            <p>这是最后一次检查。<code>git diff</code> 默认显示还没暂存的部分，<code>git diff --cached</code> 显示准备提交的部分。确认暂存区只有打算提交的内容，再执行下一组。</p>
+            <figure class="snippet">
+              <figcaption><span>终端 · 在本地记录版本</span><button type="button" data-copy="code-commit" hidden>复制</button></figcaption>
+              <pre tabindex="0" aria-label="终端 · 在本地记录版本"><code id="code-commit">git commit -m "记录第一次推送练习"
+git log -1 --format="%h %s"
+git status --short --branch</code></pre>
+            </figure>
+            <p>如果刚才两端一致，此时会看到 <code>[ahead 1]</code>。即使没有任何文件名列在下面，仍有一个提交只在本地。确认目标就是练习仓库的 <code>main</code>，再发送它。</p>
+            <figure class="snippet">
+              <figcaption><span>终端 · 推送本地 main</span><button type="button" data-copy="code-push" hidden>复制</button></figcaption>
+              <pre tabindex="0" aria-label="终端 · 推送本地 main"><code id="code-push">git push origin main</code></pre>
+            </figure>
+            <p><code>origin</code> 是克隆时常用的远端别名，<code>main</code> 是这条命令指定的本地分支。若改动实际提交在 <code>feature/notes</code>，这条命令不会替你把它合入 <code>main</code>。</p>
+          </section>
+
+          <section id="compare" aria-labelledby="compare-title">
+            <h2 id="compare-title"><span>04</span>读懂两个提交编号</h2>
+            <p><code>HEAD</code> 通常指向当前检出的提交，<code>origin/main</code> 是本机记录的远端分支位置。它可能过时。先<a href="https://git-scm.com/docs/git-fetch">获取远端信息</a>，再比较两边。普通的 <code>git fetch origin</code> 会更新远端跟踪分支，工作区里的文件保持原样。</p>
+            <figure class="snippet">
+              <figcaption><span>终端 · 在本地 main 上核对</span><button type="button" data-copy="code-compare" hidden>复制</button></figcaption>
+              <pre tabindex="0" aria-label="终端 · 在本地 main 上核对"><code id="code-compare">git fetch origin
+git rev-parse HEAD
+git rev-parse origin/main
+git rev-list --left-right --count origin/main...HEAD</code></pre>
+            </figure>
+            <p>两串完整编号相同，表示检查时两端指向同一个提交。最后一条命令用<a href="https://git-scm.com/docs/git-rev-list">左右计数</a>告诉你差在哪边。左边对应 <code>origin/main</code>，右边对应 <code>HEAD</code>。下面两列数字之间实际用制表符隔开。</p>
+            <dl class="checks">
+              <dt><code>0 0</code>　两边一致</dt>
+              <dd>如果仍看不到那行字，检查网页的仓库和分支，再点开提交差异，确认文字确实进入了提交。</dd>
+              <dt><code>0 1</code>　本地多一个提交</dt>
+              <dd>检查这一个提交，确定是准备分享的内容后推送。</dd>
+              <dt><code>2 0</code>　远端多两个提交</dt>
+              <dd>确认工作区干净且当前在 <code>main</code>，可以执行 <a href="https://git-scm.com/docs/git-pull"><code>git pull --ff-only origin main</code></a> 快进到远端版本。如果不能直接快进，命令会停下。</dd>
+              <dt><code>2 1</code>　双方各有新提交</dt>
+              <dd>先看下面的分支图。左箭头指向远端独有的提交，右箭头指向本地独有的提交。确认双方改了什么，再按项目约定合并，解决冲突并测试后推送。</dd>
+            </dl>
+            <figure class="snippet">
+              <figcaption><span>终端 · 查看分叉的历史</span><button type="button" data-copy="code-graph" hidden>复制</button></figcaption>
+              <pre tabindex="0" aria-label="终端 · 查看分叉的历史"><code id="code-graph">git log --left-right --graph --oneline origin/main...HEAD</code></pre>
+            </figure>
+            <p>想直接向远端再问一次，也可以执行 <a href="https://git-scm.com/docs/git-ls-remote"><code>git ls-remote origin refs/heads/main</code></a>。输出的第一列是服务器这次返回的提交编号。</p>
+          </section>
+
+          <section id="diagnose" aria-labelledby="diagnose-title">
+            <h2 id="diagnose-title"><span>05</span>推送不成功时怎么查</h2>
+            <dl class="checks">
+              <dt>保存了，但 Changes 没显示</dt>
+              <dd>从 Desktop 再打开一次文件夹，对照编辑器的完整路径。下载的 ZIP、另一次克隆和 Codex 的独立工作区可能各有一份同名文件。新文件还可能被忽略规则排除。</dd>
+              <dt>显示 Publish branch 或 Everything up-to-date</dt>
+              <dd>新分支首次发布时用 <strong>Publish branch</strong>，在 GitHub 切到这个分支查看。若提示已是最新，先用 <code>git branch --show-current</code> 查看当前分支，再检查 <code>git log -1 --stat</code> 里有没有目标文件。</dd>
+              <dt>出现 non-fast-forward</dt>
+              <dd>远端有本地尚未包含的历史。先做上一节的获取和比较。只有远端领先时可以快进。双方都前进时，先协调整合方式。不要用强制推送覆盖别人的提交。</dd>
+              <dt>出现 403、权限不足或分支保护提示</dt>
+              <dd>确认当前登录账号有目标仓库写权限。受保护的分支可能要求提交拉取请求。可以从当前提交新建功能分支，发布该分支并发起 Pull Request，等审核通过后合并。不要把令牌贴进命令截图或聊天。</dd>
+            </dl>
+          </section>
+
+          <section id="finish" aria-labelledby="finish-title">
+            <h2 id="finish-title"><span>06</span>仓库同步后再看网站</h2>
+            <p>我会先在 GitHub 的提交详情里找那一行，再打开部署记录。如果只是修改 README，文件已经同步，网页也可能完全不变。比如本站只发布从首页能找到的网页和静态资源，README 留在开发仓库。</p>
+            <p>如果刚推送的是网页，点进 <strong>Actions</strong> 看对应提交有没有触发构建。本站从开发仓库复制文件到发布仓库，两个仓库各自记了一次提交，编号不同很正常。最后用访客身份打开网址，找一句这次才出现的文字。</p>
+            <p class="tip">需要撤销这次练习，可以在 Desktop 的 <strong>History</strong> 里右击那条练习提交，选 <strong>Revert Changes in Commit</strong>，确认<a href="https://docs.github.com/zh/desktop/managing-commits/reverting-a-commit-in-github-desktop">还原提交</a>只移除了练习文字，再推送一次。两次操作都会留在历史里。</p>
+            <p>想让网站在推送后自动更新，可以接着读<a href="codex-github-pages.html">从 Codex 到 GitHub Pages</a>。那篇从创建仓库开始，带你把一次推送变成一次可以验证的网站更新。</p>
+          </section>
+        </div>
+      </div>
+    </article>
+  </main>
+  <footer>
+    <div class="wrap footer-row">
+      <a href="../index.html#notes">← 更多开发笔记</a>
+      <a href="#top">回到顶部 ↑</a>
+    </div>
+  </footer>
+</body>
+</html>

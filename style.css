@@ -283,7 +283,7 @@ h2 { font-size: clamp(1.65rem,2.2vw,2.25rem); line-height: 1.4; letter-spacing: 
   padding: 1.35rem clamp(1.15rem,1.8vw,1.8rem) 1.45rem;
 }
 .project-copy { display: grid; gap: .25rem; color: var(--muted); line-height: 1.65; }
-.project-copy span, summary span:last-child { text-wrap: balance; }
+.project-copy span, .guide-link > span:nth-child(2) { text-wrap: balance; }
 .project-copy strong { font-size: 1.35rem; color: var(--text); }
 .open-label { color: var(--gold); font-weight: 600; font-size: .95rem; flex-shrink: 0; }
 noscript { display: block; padding-top: 1rem; }
@@ -311,18 +311,10 @@ summary::after {
 }
 details[open] summary::after { content: "−"; color: var(--gold); }
 .topic { font: .94rem var(--mono); color: #c2afff; }
-.guide-link .topic { color: #97caff; }
+.topic.pages { color: #97caff; }
 .guide-link svg { justify-self: end; color: var(--gold); }
-details:nth-of-type(2) .topic { color: #87dcca; }
-details:nth-of-type(3) .topic { color: var(--gold); }
-.entry {
-  max-width: 49rem;
-  color: #d6d7ea;
-  line-height: 1.95;
-  margin: -.2rem 1rem 1.65rem 9rem;
-}
-.entry p + p { margin-top: .7rem; }
-.entry code { font-size: .96em; font-family: var(--mono); color: var(--peach); overflow-wrap: anywhere; }
+.topic.canvas { color: #87dcca; }
+.topic.javascript { color: var(--gold); }
 #notes { padding-bottom: clamp(1.6rem,2.8vw,2.8rem); }
 .about-copy { display: flex; justify-content: space-between; align-items: center; gap: 2rem; }
 .about-copy p { max-width: 46rem; color: #d6d7ea; line-height: 1.95; font-size: 1.0625rem; }
@@ -504,7 +496,6 @@ dialog::backdrop { background: #06071ed9; backdrop-filter: blur(6px); }
 @media (max-width: 53rem) {
   .about-copy { display: grid; justify-items: start; gap: 1rem; }
   summary, .guide-link { grid-template-columns: 7.5rem 1fr 2rem; }
-  .entry { margin-left: 7.5rem; }
 }
 @media (max-width: 47rem) {
   :root { --header-h: 4.25rem; }
@@ -539,7 +530,6 @@ dialog::backdrop { background: #06071ed9; backdrop-filter: blur(6px); }
   summary, .guide-link { grid-template-columns: 1fr 1.35rem; gap: .25rem .7rem; padding: 1.25rem 0; }
   .topic { grid-column: 1; font-size: .9rem; }
   summary::after, .guide-link svg { grid-column: 2; grid-row: 1/3; }
-  .entry { margin-inline: 0; }
   .editor { grid-template-columns: 1fr; justify-items: center; gap: .8rem; padding-inline: 1.1rem; }
   .editor-controls { gap: .8rem; width: min(100%,22rem); }
   .canvas-box { width: min(100%, 20rem, 42dvh); min-width: min(12rem,100%); }

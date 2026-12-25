@@ -28,7 +28,6 @@ function trackSection() {
 window.addEventListener('scroll', trackSection, { passive: true });
 window.addEventListener('resize', trackSection);
 window.addEventListener('hashchange', trackSection);
-document.querySelectorAll('details').forEach(entry => entry.addEventListener('toggle', trackSection));
 trackSection();
 
 const pet = byId('pet');
